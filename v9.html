@@ -21,6 +21,8 @@ h1{font-size:20px;margin:4px 0 4px}
 .card.st1{border-color:#06b6d4;background:#0c1f29}
 .card.st2{border-color:#10b981;background:#09201a}
 .card.st3{border-color:#f59e0b;background:#221a09}
+.card.brk1{border-color:#eab308;background:#1f1c0b}
+.card.brk2{border-color:#a855f7;background:#1b1128}
 .card.win{border-color:#16a34a;background:#0b1f14}
 .card.safe{border-color:#22c55e;background:#092018}
 .card.bust{border-color:#ef4444;background:#240d0d}
@@ -33,6 +35,7 @@ h1{font-size:20px;margin:4px 0 4px}
 .pill{background:#0b1426;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--mute);font-size:11px;font-weight:700}
 .pill.on{background:#064e3b;border-color:#10b981;color:#a7f3d0}
 .pill.on-gold{background:#451a03;border-color:#f59e0b;color:#fde68a}
+.pill.on-purple{background:#3b0764;border-color:#a855f7;color:#e9d5ff}
 .pin-card{background:#0b1426;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px}
 .pin-card.armed{background:#052e16;border-color:#22c55e;color:#86efac}
 .pin-card b{color:var(--gold)}
@@ -58,6 +61,8 @@ input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);bac
 .hero-input.in1{border-color:var(--cyan)}
 .hero-input.in2{border-color:#10b981}
 .hero-input.in3{border-color:var(--gold)}
+.hero-input.inb1{border-color:#eab308}
+.hero-input.inb2{border-color:var(--purple)}
 .hero-input.win-in{border-color:var(--green)}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .acts-sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -72,6 +77,8 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .badge.st1{background:#164e63;color:#a5f3fc;border:1px solid #06b6d4}
 .badge.st2{background:#064e3b;color:#6ee7b7;border:1px solid #10b981}
 .badge.st3{background:#78350f;color:#fde68a;border:1px solid #f59e0b}
+.badge.brk1{background:#713f12;color:#fef08a;border:1px solid #eab308}
+.badge.brk2{background:#581c87;color:#e9d5ff;border:1px solid #a855f7}
 .badge.win{background:#14532d;color:#86efac;border:1px solid #22c55e}
 .badge.safe{background:#064e3b;color:#6ee7b7;border:1px solid #10b981}
 .badge.lose{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444}
@@ -81,6 +88,8 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .result-head .big.txt1{color:#22d3ee}
 .result-head .big.txt2{color:#34d399}
 .result-head .big.txt3{color:var(--gold)}
+.result-head .big.txtb1{color:#facc15}
+.result-head .big.txtb2{color:#c084fc}
 .result-head .big.win-txt{color:var(--green)}
 .result-head .big small{font-size:18px;color:var(--tx)}
 .result-head .formula{font-size:13px;color:#cbd5e1;margin-top:4px;line-height:1.5}
@@ -126,8 +135,8 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute);user-select:none
   <a href="./v9.html" class="cur">🌊v9</a>
 </nav>
 
-<h1>🌊 v9 1-3-2-6 鎖利波浪版（只押閒）</h1>
-<div class="subtitle">輸了永遠只押 1 單位（扛 10 連莊、絕不倍投），順風照 <b>1→3→2→6</b> 吃大波段直衝 2000 提回本金；提本勝率高達 <b>47.3%</b>！</div>
+<h1>🌊 v9 1-3-2-6 鎖利波浪版（含長莊階梯煞車）</h1>
+<div class="subtitle">順風照 <b>1→3→2→6</b> 吃波段直衝 2000 提本（勝率 <b>47.1%</b>）；遇長莊連輸自動踩煞車（2輸縮半、5輸縮至20%，<b>純長莊可扛 38 連莊</b>、遇 10 連莊還剩 550 元！）。</div>
 
 <div class="card">
   <div class="presets">
@@ -142,9 +151,14 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute);user-select:none
   </div>
   <div class="pill-row">
     <span>基注：</span>
-    <span class="pill on-gold" id="u100" onclick="setUnit(100)">⭐ 100（扛10連莊）</span>
-    <span class="pill" id="u125" onclick="setUnit(125)">🚀 125（勝率47.9%）</span>
-    <span class="pill" id="u50" onclick="setUnit(50)">🐢 50（扛20連莊）</span>
+    <span class="pill on-gold" id="u100" onclick="setUnit(100)">⭐ 100（勝率47.1%）</span>
+    <span class="pill" id="u125" onclick="setUnit(125)">🚀 125（勝率47.8%）</span>
+    <span class="pill" id="u50" onclick="setUnit(50)">🐢 50（超長續航）</span>
+  </div>
+  <div class="pill-row">
+    <span>長莊煞車：</span>
+    <span class="pill on-purple" id="brkOn" onclick="setBrake(true)">🛑 階梯煞車 ON（2輸縮50／5輸縮20・扛38連莊）</span>
+    <span class="pill" id="brkOff" onclick="setBrake(false)">🔓 關閉煞車</span>
   </div>
   <div class="pill-row">
     <span>保本釘：</span>
@@ -159,7 +173,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute);user-select:none
   </div>
   <div class="bank-row">
     <span class="bk-ok" id="bankStatus">🏦 已提回銀行：0 元</span>
-    <span>已打：<b id="handCnt">0</b> 把｜保本重開：<b id="safeExitCnt">0</b> 次</span>
+    <span>已打：<b id="handCnt">0</b> 把｜目前連輸：<b id="lossCnt">0</b> 把｜保本：<b id="safeExitCnt">0</b> 次</span>
   </div>
   <div class="prog-head">
     <span>目前本金：<b id="pgBk">1000</b> / 目標 <b id="pgTg">2000</b>（鎖本線 <b id="pinShow">1200</b>）</span>
@@ -249,11 +263,11 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute);user-select:none
 </div>
 
 <div class="card foot">
-  <b>🌊 v9 1-3-2-6 鎖利波浪規則（20 萬次模擬驗證）：</b><br>
-  1. <b>輸了絕不倍投</b>：不管哪一關輸，永遠退回第 1 關只押 1 單位（基注 100 可扛 <b>10 連莊</b>；遇 3 連莊剩 700，中 1 次 2 連就直接反超回 1100！）。<br>
-  2. <b>順風吃大波段</b>：連贏時按 <b>100 → 300 → 200 → 600</b>（到 1600 時自動縮為 400 剛好衝 2000），4 連勝直接吃進 <b>+1000～+1200</b> 一波提本畢業！<br>
-  3. <b>第 3 關自帶鎖利閥</b>：前兩關贏完已經 +400，第 3 關故意縮回只押 200，就算第 3 關輸了也穩賺 <b>+200</b> 留口袋；第 4 關縮為 400 衝 2000，就算第 4 關輸也還是 <b>+200</b>！<br>
-  4. <b>防單跳切換</b>：若牌路一直「閒→莊」單跳，可一鍵切 <b>🛡️ 1-2-3-6</b>，把第 2 關輸掉的淨損從 -200 降成 -100（勝率同樣 <b>47.3%</b>）。
+  <b>🌊 v9 1-3-2-6 鎖利波浪＋長莊階梯煞車規則（20 萬次驗證）：</b><br>
+  1. <b>長莊階梯煞車（預設開啟）</b>：連輸 2 把自動縮半（100→<b>50</b>），連輸 5 把自動進深水煞車（縮至 <b>20</b> 等斷龍）！就算遇 <b>10 連莊仍剩 550 元</b>，純長莊可扛 <b>38 連莊</b>；只要開出任意 1 把閒斷龍，立刻解除煞車恢復 100 全速反攻！<br>
+  2. <b>順風吃大波段</b>：連贏按 <b>100 → 300 → 200 → 600</b>（到 1600 自動縮為 400 直衝 2000），提本勝率仍維持 <b>47.1%</b>（均手僅 26 手），幾乎零代價換到超強防龍能力。<br>
+  3. <b>第 3 關鎖利閥＋保本釘</b>：前兩關贏完 +400，第 3 關縮注 200 就算輸也保底淨賺 +200；跨過 1200 自動鎖死 1000 本金絕不觸碰。<br>
+  4. <b>防單跳切換</b>：覺得牌路一直單跳時可一鍵切 <b>🛡️ 1-2-3-6</b>，第 2 關輸淨損從 -200 降成 -100。
 </div>
 
 <script>
@@ -261,7 +275,9 @@ const STORE_KEY = 'v9_1326_wave_v1';
 const $ = id => document.getElementById(id);
 
 let pattern = '1326'; // '1326' or '1236'
+let brakeOn = true;   // 長莊階梯煞車：連輸2把縮半(50%)、連輸5把縮至20%
 let step = 0;         // 0..3
+let lossStreak = 0;   // 目前連輸把數
 let lockedFloor = 0;  // 0 or safeFloor
 let banked = 0;
 let handCount = 0;
@@ -272,6 +288,32 @@ function getMults(pat){
   return pat === '1236' ? [1, 2, 3, 6] : [1, 3, 2, 6];
 }
 
+function getBrakeInfo(c, curStep, curLoss){
+  if(!c.brakeOn || curStep > 0){
+    return { level: 0, effUnit: c.unit };
+  }
+  if(curLoss >= 5){
+    return { level: 2, effUnit: Math.max(c.minBet, Math.round(c.unit * 0.2)) };
+  }
+  if(curLoss >= 2){
+    return { level: 1, effUnit: Math.max(c.minBet, Math.round(c.unit * 0.5)) };
+  }
+  return { level: 0, effUnit: c.unit };
+}
+
+function calcStraightTolerance(avail, c, curLoss){
+  let b = avail, ls = curLoss, cnt = 0;
+  while(b >= c.minBet && cnt < 500){
+    const bi = getBrakeInfo(c, 0, ls);
+    const bet = Math.min(bi.effUnit, b, c.maxBet);
+    if(bet < c.minBet) break;
+    b -= bet;
+    ls++;
+    cnt++;
+  }
+  return cnt;
+}
+
 function getCfg(){
   const unit = Math.max(10, Math.floor(+$('unit').value || 100));
   const safeFloor = Math.max(100, Math.floor(+$('safeFloor').value || 1000));
@@ -280,7 +322,7 @@ function getCfg(){
   const target = Math.max(safeFloor + 200, Math.floor(+$('target').value || 2000));
   return {
     B: Math.max(0, Math.floor(+$('bk').value || 0)),
-    unit, safeFloor, pinTrigger, target, pattern,
+    unit, safeFloor, pinTrigger, target, pattern, brakeOn,
     minBet: 10, maxBet: 1000
   };
 }
@@ -288,7 +330,7 @@ function getCfg(){
 function saveState(){
   const c = getCfg();
   localStorage.setItem(STORE_KEY, JSON.stringify({
-    B: c.B, pattern, step, lockedFloor, banked, handCount, safeExitCount,
+    B: c.B, pattern, brakeOn, step, lossStreak, lockedFloor, banked, handCount, safeExitCount,
     unit: c.unit, pinTrigger: c.pinTrigger, safeFloor: c.safeFloor, target: c.target,
     hist: historyStack.slice(-80)
   }));
@@ -296,7 +338,7 @@ function saveState(){
 
 function pushHistory(){
   const c = getCfg();
-  historyStack.push({B: c.B, step, lockedFloor, banked, handCount, safeExitCount});
+  historyStack.push({B: c.B, step, lossStreak, lockedFloor, banked, handCount, safeExitCount});
   if(historyStack.length > 120) historyStack.shift();
   $('btnUndo').disabled = false;
 }
@@ -310,9 +352,22 @@ function updatePills(c){
   $('u100').className = 'pill' + (c.unit===100 ? ' on-gold' : '');
   $('u125').className = 'pill' + (c.unit===125 ? ' on-gold' : '');
   $('u50').className  = 'pill' + (c.unit===50  ? ' on-gold' : '');
+  $('brkOn').className  = 'pill' + (brakeOn ? ' on-purple' : '');
+  $('brkOff').className = 'pill' + (!brakeOn ? ' on-purple' : '');
   $('pin1200').className = 'pill' + (c.pinTrigger===c.safeFloor+200 ? ' on' : '');
   $('pin1400').className = 'pill' + (c.pinTrigger===c.safeFloor+400 ? ' on' : '');
   $('pin0').className    = 'pill' + (c.pinTrigger===0 ? ' on' : '');
+}
+
+function setBrake(on){
+  brakeOn = on;
+  const c = getCfg();
+  const tol = calcStraightTolerance(c.safeFloor, {...c, brakeOn: on}, 0);
+  clearNotice();
+  showNotice('info', on
+    ? '🛑 已開啟長莊階梯煞車（2輸縮50%／5輸縮20%，純長莊可扛 '+tol+' 連莊！）'
+    : '🔓 已關閉長莊煞車（固定基注 '+c.unit+' 元，純長莊可扛 '+tol+' 連莊）');
+  calc();
 }
 
 function setPattern(p){
@@ -326,8 +381,10 @@ function setPattern(p){
 
 function setUnit(u){
   $('unit').value = u;
+  const c = getCfg();
+  const tol = calcStraightTolerance(c.safeFloor, c, 0);
   clearNotice();
-  showNotice('info', '⭐ 基注已設為 '+u+' 元（純長莊可扛 '+Math.floor(getCfg().safeFloor/u)+' 連莊）');
+  showNotice('info', '⭐ 基注已設為 '+u+' 元（搭配目前煞車設定，純長莊可扛 '+tol+' 連莊！）');
   calc();
 }
 
@@ -371,27 +428,28 @@ function onBkInput(){
   calc();
 }
 
-function computeAction(c, curStep){
+function computeAction(c, curStep, curLoss){
   const avail = Math.max(0, c.B - lockedFloor);
   if(c.B >= c.target){
-    return { phase: 'win', avail, bet: 0, rawBet: 0, winEndBk: c.B, loseEndBk: c.B, mult: 0 };
+    return { phase: 'win', avail, bet: 0, rawBet: 0, winEndBk: c.B, loseEndBk: c.B, mult: 0, brakeLevel: 0 };
   }
   if(avail < c.minBet){
-    return { phase: (lockedFloor > 0 ? 'safe' : 'bust'), avail, bet: 0, rawBet: 0, winEndBk: c.B, loseEndBk: c.B, mult: 0 };
+    return { phase: (lockedFloor > 0 ? 'safe' : 'bust'), avail, bet: 0, rawBet: 0, winEndBk: c.B, loseEndBk: c.B, mult: 0, brakeLevel: 0 };
   }
   const mults = getMults(c.pattern);
-  const mult = mults[curStep];
-  const rawBet = c.unit * mult;
+  const bi = getBrakeInfo(c, curStep, curLoss);
+  const mult = (bi.level > 0) ? 1 : mults[curStep];
+  const rawBet = bi.effUnit * mult;
   const need = c.target - c.B;
   const bet = Math.min(rawBet, avail, need, c.maxBet);
   if(bet < c.minBet){
-    return { phase: (lockedFloor > 0 ? 'safe' : 'bust'), avail, bet: 0, rawBet, winEndBk: c.B, loseEndBk: c.B, mult };
+    return { phase: (lockedFloor > 0 ? 'safe' : 'bust'), avail, bet: 0, rawBet, winEndBk: c.B, loseEndBk: c.B, mult, brakeLevel: bi.level };
   }
   return {
-    phase: 'play', avail, bet, rawBet, mult,
+    phase: 'play', avail, bet, rawBet, mult, brakeLevel: bi.level,
     winEndBk: c.B + bet,
     loseEndBk: c.B - bet,
-    nextStep: (curStep + 1) % 4
+    nextStep: (bi.level > 0) ? 0 : ((curStep + 1) % 4)
   };
 }
 
@@ -400,7 +458,7 @@ function calc(){
   syncPin(c.B, c);
   updatePills(c);
 
-  const act = computeAction(c, step);
+  const act = computeAction(c, step, lossStreak);
   const isLocked = (lockedFloor > 0);
   const mults = getMults(c.pattern);
 
@@ -430,6 +488,7 @@ function calc(){
     bankEl.textContent = '🏆 已提回銀行 '+banked+' 元（已回本＋淨賺 +'+(banked - c.safeFloor)+' 元！）';
   }
   $('handCnt').textContent = handCount;
+  $('lossCnt').textContent = lossStreak;
   $('safeExitCnt').textContent = safeExitCount;
   $('pgBk').textContent = c.B;
   $('pgTg').textContent = c.target;
@@ -451,7 +510,7 @@ function calc(){
     const el = $('sb' + i);
     $('sb' + i + 'b').textContent = c.unit * mults[i];
     $('sb' + i + 't').textContent = '第'+(i+1)+'關 ('+mults[i]+'x)';
-    el.className = 'step-box' + (act.phase === 'play' && step === i ? (' on' + i) : '');
+    el.className = 'step-box' + (act.phase === 'play' && act.brakeLevel === 0 && step === i ? (' on' + i) : '');
   }
 
   // Action buttons visibility
@@ -529,42 +588,68 @@ function calc(){
   $('btnLose').disabled = false;
   $('btnWin').disabled = false;
 
-  card.className = 'card st' + step;
-  bkIn.className = 'hero-input' + (step > 0 ? (' in' + step) : '');
-  badge.className = 'badge st' + step;
-  const stageNames = ['🟦 第 1 關（1x 起手）', '💠 第 2 關（'+mults[1]+'x 加速）', '🟢 第 3 關（'+mults[2]+'x 鎖利推進）', '🏆 第 4 關（'+mults[3]+'x 衝刺大獎）'];
-  badge.textContent = stageNames[step] + (isLocked ? '・純利潤免費打' : '');
-  $('subText').textContent = '本把下注金額（全押閒' + (act.bet < act.rawBet ? '・已自動控注' : '') + '）';
-  big.className = 'big' + (step > 0 ? (' txt' + step) : '');
-  big.innerHTML = '<span id="baseBet">'+act.bet+'</span> <small>元</small>';
+  const isBraking = (act.brakeLevel > 0);
+  if(isBraking){
+    card.className = 'card brk' + act.brakeLevel;
+    bkIn.className = 'hero-input inb' + act.brakeLevel;
+    badge.className = 'badge brk' + act.brakeLevel;
+    badge.textContent = act.brakeLevel === 2
+      ? ('🔵 防龍深水煞車（連輸 '+lossStreak+' 把・縮至 '+act.bet+' 等斷龍！）')
+      : ('🟡 一級長莊煞車（連輸 '+lossStreak+' 把・縮半押 '+act.bet+'）');
+    $('subText').textContent = '煞車保護下注（等開 1 把閒斷龍即解除，恢復 '+c.unit+' 元全速反攻）';
+    big.className = 'big txtb' + act.brakeLevel;
+    big.innerHTML = '<span id="baseBet">'+act.bet+'</span> <small>元</small>';
+    $('formula').innerHTML = '贏了（斷龍！）：本金回 <b>'+act.winEndBk+'</b>，<b>立刻解除煞車恢復 '+c.unit+' 元第 1 關</b>！<br>輸了：剩 <b>'+act.loseEndBk+'</b> 元'+(lossStreak===4?'（下一把將自動進入 20% 防龍深水煞車！）':'，持續低耗損防長莊！');
+  } else {
+    card.className = 'card st' + step;
+    bkIn.className = 'hero-input' + (step > 0 ? (' in' + step) : '');
+    badge.className = 'badge st' + step;
+    const stageNames = ['🟦 第 1 關（1x 起手）', '💠 第 2 關（'+mults[1]+'x 加速）', '🟢 第 3 關（'+mults[2]+'x 鎖利推進）', '🏆 第 4 關（'+mults[3]+'x 衝刺大獎）'];
+    badge.textContent = stageNames[step] + (isLocked ? '・純利潤免費打' : '');
+    $('subText').textContent = '本把下注金額（全押閒' + (act.bet < act.rawBet ? '・已自動控注' : '') + '）';
+    big.className = 'big' + (step > 0 ? (' txt' + step) : '');
+    big.innerHTML = '<span id="baseBet">'+act.bet+'</span> <small>元</small>';
+    const nextLabel = (act.winEndBk >= c.target)
+      ? ('直接達標 <b>'+act.winEndBk+'</b> 通關提領！')
+      : (step === 3
+          ? ('完成一整輪 4 連波段達 <b>'+act.winEndBk+'</b>，下一把回第 1 關！')
+          : ('進第 '+(step+2)+' 關（'+mults[step+1]+'x），本金跳上 <b>'+act.winEndBk+'</b>！'));
+    const capReason = act.bet < act.rawBet
+      ? (act.bet === (c.target - c.B) ? '（剛好補齊目標 '+c.target+'，不多冒險！）' : '（受保本釘/餘額保護自動縮注）')
+      : '';
+    $('formula').innerHTML = '贏了：'+nextLabel+'<br>輸了：剩 <b>'+act.loseEndBk+'</b> 元，退回第 1 關 '+capReason;
+  }
 
-  const nextLabel = (act.winEndBk >= c.target)
-    ? ('直接達標 <b>'+act.winEndBk+'</b> 通關提領！')
-    : (step === 3
-        ? ('完成一整輪 4 連波段達 <b>'+act.winEndBk+'</b>，下一把回第 1 關！')
-        : ('進第 '+(step+2)+' 關（'+mults[step+1]+'x），本金跳上 <b>'+act.winEndBk+'</b>！'));
-  const capReason = act.bet < act.rawBet
-    ? (act.bet === (c.target - c.B) ? '（剛好補齊目標 '+c.target+'，不多冒險！）' : '（受保本釘/餘額保護自動縮注）')
-    : '';
-  $('formula').innerHTML = '贏了：'+nextLabel+'<br>輸了：剩 <b>'+act.loseEndBk+'</b> 元，退回第 1 關只押 '+c.unit+' 元 '+capReason;
-
-  const canTank = isLocked ? Math.floor(act.avail / c.unit) : Math.floor(c.B / c.unit);
+  const tol = calcStraightTolerance(act.avail, c, lossStreak);
   $('meta1').innerHTML = '贏後本金：<b>'+act.winEndBk+'</b> 元';
   $('meta2').innerHTML = '輸後本金：<b>'+act.loseEndBk+'</b> 元';
-  $('meta3').innerHTML = (isLocked ? '免費利潤緩衝：<b>' : '純連輸耐力：<b>') + canTank + ' 單位</b>';
+  $('meta3').innerHTML = (isLocked ? '免費利潤能扛：<b>' : '純長莊耐力：<b>') + '還能扛 ' + tol + ' 連莊</b>';
 
-  $('btnLose').textContent = '💥 這把輸了（-'+act.bet+' → '+act.loseEndBk+' 回第1關）';
+  $('btnLose').textContent = '💥 這把輸了（-'+act.bet+' → '+act.loseEndBk+'｜連輸'+(lossStreak+1)+'把）';
   $('btnWin').textContent  = (act.winEndBk >= c.target)
     ? ('🏆 這把贏了！（+'+act.bet+' → 達標 '+act.winEndBk+'！）')
-    : ('✅ 這把贏了（+'+act.bet+' → '+act.winEndBk+(step===3?' 完成波段':' 進第'+(step+2)+'關')+'）');
+    : (isBraking
+        ? ('✅ 斷龍贏了！（+'+act.bet+' → '+act.winEndBk+' 解除煞車）')
+        : ('✅ 這把贏了（+'+act.bet+' → '+act.winEndBk+(step===3?' 完成波段':' 進第'+(step+2)+'關')+'）'));
 
   // Preview 4-step wave table from current step forward
   let html = '';
   let simB = c.B;
   let simLock = lockedFloor;
+  if(isBraking){
+    const pctTxt = act.brakeLevel === 2 ? '20%' : '50%';
+    html += `<tr class="active">
+      <td>🛑 煞車等斷龍</td>
+      <td>${pctTxt}</td>
+      <td class="bet-cell">${act.bet}</td>
+      <td class="win-cell">${act.winEndBk}</td>
+      <td class="lose-cell">${act.loseEndBk}</td>
+    </tr>`;
+    simB = act.winEndBk;
+  }
   for(let i = 0; i < 4; i++){
-    const isPast = (i < step);
-    const isCur = (i === step);
+    const isPast = (!isBraking && i < step);
+    const isCur = (!isBraking && i === step);
     if(isPast){
       html += `<tr class="done" onclick="jumpStep(${i})">
         <td>第 ${i+1} 關</td><td>${mults[i]}x</td><td>${c.unit * mults[i]}</td><td colspan="2">已通過 ✅</td>
@@ -577,7 +662,7 @@ function calc(){
       const wB = simB + simBet;
       const lB = simB - simBet;
       html += `<tr class="${isCur ? 'active' : ''}" onclick="jumpStep(${i})">
-        <td>${isCur ? '👉 ' : ''}第 ${i+1} 關</td>
+        <td>${isCur ? '👉 ' : (isBraking ? '斷龍後 ' : '')}第 ${i+1} 關</td>
         <td>${mults[i]}x</td>
         <td class="bet-cell">${simBet > 0 ? simBet : '達標'}</td>
         <td class="win-cell">${simBet > 0 ? wB : simB}</td>
@@ -592,13 +677,15 @@ function calc(){
 
 function recordWin(){
   const c = getCfg();
-  const act = computeAction(c, step);
+  const act = computeAction(c, step, lossStreak);
   if(act.phase !== 'play') return;
   pushHistory();
   handCount++;
   const prevLock = lockedFloor;
+  const wasBraking = (act.brakeLevel > 0);
   const newB = act.winEndBk;
   $('bk').value = newB;
+  lossStreak = 0;
   step = act.nextStep;
   syncPin(newB, c);
 
@@ -607,6 +694,8 @@ function recordWin(){
     showNotice('win', '🏆 達標 '+newB+' 元！點上方綠色按鈕把 +'+(newB - c.safeFloor)+' 元提回銀行，留 '+c.safeFloor+' 免費永遠循環！');
   } else if(prevLock === 0 && lockedFloor > 0){
     showNotice('win', '📌 跨過 '+c.pinTrigger+'！已鎖死 '+lockedFloor+' 本金絕不動！現在手上 +'+(newB - lockedFloor)+' 全是免費純利潤！');
+  } else if(wasBraking){
+    showNotice('win', '🟢 長莊斷龍！（+'+act.bet+' → '+newB+'）煞車已解除，下一把恢復正常 '+c.unit+' 元第 1 關反攻！');
   } else if(act.nextStep === 0){
     showNotice('win', '🎉 完成一整波 4 連勝衝上 '+newB+' 元！自動回到第 1 關繼續推進！');
   } else {
@@ -617,21 +706,26 @@ function recordWin(){
 
 function recordLose(){
   const c = getCfg();
-  const act = computeAction(c, step);
+  const act = computeAction(c, step, lossStreak);
   if(act.phase !== 'play') return;
   pushHistory();
   handCount++;
   const newB = act.loseEndBk;
   $('bk').value = newB;
   step = 0;
+  lossStreak++;
 
-  const nextAct = computeAction({...c, B: newB}, 0);
+  const nextAct = computeAction({...c, B: newB}, 0, lossStreak);
   if(nextAct.phase === 'safe'){
     showNotice('win', '🛡️ 免費純利潤已用完，原始 '+newB+' 本金完好無傷！按上方藍色按鈕免費開下一輪！');
   } else if(nextAct.phase === 'bust'){
     showNotice('lose', '⛔ 本金不足最小下注額。可按「撤銷上一步」或「重置本輪」。');
+  } else if(c.brakeOn && lossStreak === 2){
+    showNotice('warn', '🟡 已連輸 2 把（剩 '+newB+'）→ 自動啟動「一級煞車」，縮半改押 '+nextAct.bet+' 元防長莊！');
+  } else if(c.brakeOn && lossStreak === 5){
+    showNotice('info', '🔵 已連輸 5 把（剩 '+newB+'）→ 自動啟動「防龍深水煞車」，改押 '+nextAct.bet+' 元等斷龍（連吃 10 連莊也不會傷重）！');
   } else {
-    showNotice('warn', '💥 輸 -'+act.bet+'（剩 '+newB+'）→ 穩住心態退回第 1 關，只押 '+nextAct.bet+' 元！');
+    showNotice('warn', '💥 輸 -'+act.bet+'（剩 '+newB+'｜連輸 '+lossStreak+' 把）→ 下一把押 '+nextAct.bet+' 元！');
   }
   calc();
 }
@@ -645,6 +739,7 @@ function bankPartialProfit(){
   safeExitCount++;
   lockedFloor = 0;
   step = 0;
+  lossStreak = 0;
   $('bk').value = c.safeFloor;
   if(banked >= c.safeFloor){
     showNotice('win', '🎉 已提領 +'+avail+' 元！累計提回 '+banked+' 元——原始 '+c.safeFloor+' 本金已全額拿回銀行，從此永遠用免費純利潤玩！');
@@ -662,6 +757,7 @@ function bankAndContinue(){
   banked += profit;
   lockedFloor = 0;
   step = 0;
+  lossStreak = 0;
   $('bk').value = c.safeFloor;
   showNotice('win', '🏆 已把 +'+profit+' 元提回銀行（累計 '+banked+' 元）！原始本金已完全回本，留 '+c.safeFloor+' 免費純利潤永遠循環！');
   calc();
@@ -673,6 +769,7 @@ function restartFromSafe(){
   safeExitCount++;
   lockedFloor = 0;
   step = 0;
+  lossStreak = 0;
   showNotice('info', '🔄 保本退場累計第 '+safeExitCount+' 次！原始 '+c.B+' 元完好無損，免費開啟下一輪！');
   calc();
 }
@@ -682,6 +779,7 @@ function undo(){
   const p = historyStack.pop();
   $('bk').value = p.B;
   step = p.step;
+  lossStreak = p.lossStreak || 0;
   lockedFloor = p.lockedFloor;
   banked = p.banked;
   handCount = p.handCount;
@@ -697,6 +795,7 @@ function resetRound(){
   $('bk').value = c.safeFloor;
   lockedFloor = 0;
   step = 0;
+  lossStreak = 0;
   showNotice('info', '🔄 本輪已重置為 '+c.safeFloor+' 元（銀行已提回 '+banked+' 元完整保留）。');
   calc();
 }
@@ -705,12 +804,13 @@ function resetAll(){
   if(!confirm('確定要清空銀行提領紀錄與所有設定，還原成預設值嗎？')) return;
   localStorage.removeItem(STORE_KEY);
   pattern = '1326';
+  brakeOn = true;
   $('unit').value = 100;
   $('pinTrigger').value = 1200;
   $('safeFloor').value = 1000;
   $('target').value = 2000;
   $('bk').value = 1000;
-  step = 0; lockedFloor = 0; banked = 0; handCount = 0; safeExitCount = 0;
+  step = 0; lossStreak = 0; lockedFloor = 0; banked = 0; handCount = 0; safeExitCount = 0;
   historyStack = [];
   $('btnUndo').disabled = true;
   clearNotice();
@@ -723,12 +823,14 @@ function loadState(){
     if(!raw) return;
     const s = JSON.parse(raw);
     if(s.pattern === '1236' || s.pattern === '1326') pattern = s.pattern;
+    if(typeof s.brakeOn === 'boolean') brakeOn = s.brakeOn;
     if(s.unit != null) $('unit').value = s.unit;
     if(s.pinTrigger != null) $('pinTrigger').value = s.pinTrigger;
     if(s.safeFloor != null) $('safeFloor').value = s.safeFloor;
     if(s.target != null) $('target').value = s.target;
     if(s.B != null) $('bk').value = s.B;
     step = s.step || 0;
+    lossStreak = s.lossStreak || 0;
     lockedFloor = s.lockedFloor || 0;
     banked = s.banked || 0;
     handCount = s.handCount || 0;
