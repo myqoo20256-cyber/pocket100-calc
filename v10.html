@@ -373,27 +373,30 @@ function applyFromCurrent(){
 
 function setPct(newPct){
   pct = newPct;
+  // 點選 5% 自動開即時縮放；切回 10% / 20% 預設還原固定單位（仍可手動再點開即時縮放）
+  dynScale = (newPct === 0.05);
   const c = getCfg();
-  if(newPct === 0.05){
-    dynScale = true; // 永續 5% 預設開啟隨目前本金即時縮放
-  }
   const refB = dynScale ? Math.max(50, c.B) : c.startB;
   const u = Math.max(10, Math.min(1000, Math.round(refB * pct)));
   $('unit').value = u;
-  if(pinOn) $('pinTrigger').value = defaultPinFor(c.startB, pct);
-  if(newPct === 0.05 || (c.B >= c.startB && curBet <= c.unit)){
-    curBet = u;
-    cycleTarget = Math.min(c.target, c.B + u);
-  } else {
-    curBet = Math.max(u, curBet);
+  if(pinOn){
+    const pv = defaultPinFor(c.startB, pct);
+    $('pinTrigger').value = pv;
+    lockedFloor = (c.B >= pv) ? c.startB : 0;
+  }
+  // 徹底避免舊檔位 curBet / cycleTarget 殘留污染
+  curBet = u;
+  if(c.B < c.target){
+    cycleTarget = Math.min(c.target, Math.max(c.B + u, c.startB + u));
+    if(dynScale && c.B < c.startB) cycleTarget = Math.min(c.target, c.B + u);
   }
   clearNotice();
   if(newPct === 0.05){
-    showNotice('win', '🌱 已切換為「永續 5% 動態累積模式」（已自動開啟即時縮放！目前每格 '+u+' 元，掉到 500 自動縮 25、扛 51 連莊、100 手 100% 存活！）');
+    showNotice('win', '🌱 已切換為「永續 5% 動態累積模式」（已自動開啟即時縮放！目前每格 '+u+' 元，掉到一半自動縮半、扛 51 連莊、100 手 100% 存活！）');
   } else if(newPct === 0.20){
-    showNotice('info', '⚡ 已切換為「快攻 20%」（每格 '+u+' 元，爬 5 階翻倍，提本勝率 47.6%！）');
+    showNotice('info', '⚡ 已切換為「快攻 20%」（固定每格 '+u+' 元，爬 5 階翻倍，提本勝率 47.6%！）');
   } else {
-    showNotice('info', '🛡️ 已切換為「穩健 10%」（每格 '+u+' 元，起手扛 10 連莊，提本勝率 46.8%！）');
+    showNotice('info', '🛡️ 已切換為「穩健 10%」（固定每格 '+u+' 元，起手扛 10 連莊，提本勝率 46.8%！）');
   }
   calc();
 }
@@ -404,18 +407,21 @@ function setDynScale(on){
   if(on && c.B >= 50){
     const dynU = Math.max(c.minBet, Math.min(c.maxBet, Math.round(c.B * pct)));
     $('unit').value = dynU;
-    if(curBet > dynU || c.B <= cycleTarget - c.unit * 2){
-      curBet = dynU;
-      cycleTarget = Math.min(c.target, c.B + dynU);
-    }
+    curBet = dynU;
+    if(c.B < c.target) cycleTarget = Math.min(c.target, c.B + dynU);
   } else if(!on){
     const fixU = Math.max(c.minBet, Math.min(c.maxBet, Math.round(c.startB * pct)));
     $('unit').value = fixU;
+    curBet = Math.min(curBet, fixU);
+    if(curBet < fixU) curBet = fixU;
+    if(c.B < c.target && cycleTarget < c.B + fixU){
+      cycleTarget = Math.min(c.target, c.B + fixU);
+    }
   }
   clearNotice();
   showNotice('info', on
-    ? '📉 已開啟「隨目前本金即時縮放」：本金掉到一半時每格自動縮半，本金累積變大時自動等比例放大！'
-    : '📌 已切回「固定每格單位」：整輪維持固定起手單位（搶本翻倍勝率最高）');
+    ? '📉 已開啟「隨目前本金即時縮放」：本金下滑時每格自動縮放保命，累積變大時自動等比例放大！'
+    : '📌 已切回「固定每格單位」：整輪維持固定起手單位 '+$('unit').value+' 元（搶本翻倍勝率最高）');
   calc();
 }
 
@@ -453,6 +459,23 @@ function syncPin(B, c){
 }
 
 function onBkInput(){
+  const rawB = Math.max(0, Math.floor(+$('bk').value || 0));
+  // 還沒開打（handCount===0 且未鎖本未提領）就直接自動按比例重算整套起手/單位/目標！
+  if(handCount === 0 && lockedFloor === 0 && banked === 0 && rawB >= 50){
+    const u = Math.max(10, Math.min(1000, Math.round(rawB * pct)));
+    const tg = rawB * 2;
+    const pinVal = pinOn ? defaultPinFor(rawB, pct) : 0;
+    $('startB').value = rawB;
+    $('unit').value = u;
+    $('target').value = tg;
+    $('pinTrigger').value = pinVal;
+    cycleTarget = Math.min(tg, rawB + u);
+    curBet = u;
+    lossStreak = 0;
+    clearNotice();
+    calc();
+    return;
+  }
   const c = getCfg();
   if(c.pinTrigger > 0 && c.B >= c.pinTrigger){
     lockedFloor = c.startB;
@@ -469,12 +492,13 @@ function onBkInput(){
   calc();
 }
 
-function computeAction(c, simB, simCyc, simCurBet, simLock, simLoss){
+function computeAction(c, simB, simCyc, simCurBet, simLock, simLoss, simUnit){
   const B = (simB != null) ? simB : c.B;
   const cyc = (simCyc != null) ? simCyc : cycleTarget;
   const cb = (simCurBet != null) ? simCurBet : curBet;
   const lf = (simLock != null) ? simLock : lockedFloor;
   const ls = (simLoss != null) ? simLoss : lossStreak;
+  const u = (simUnit != null) ? simUnit : c.unit;
 
   const avail = Math.max(0, B - lf);
   if(B >= c.target){
@@ -484,7 +508,7 @@ function computeAction(c, simB, simCyc, simCurBet, simLock, simLoss){
     return { phase: (lf > 0 ? 'safe' : 'bust'), avail, bet: 0, braking: false, winEndBk: B, loseEndBk: B };
   }
   const braking = (c.brakeOn && ls >= 3);
-  const effBet = braking ? Math.max(c.minBet, Math.round(c.unit * 0.5)) : Math.max(c.unit, cb);
+  const effBet = braking ? Math.max(c.minBet, Math.round(u * 0.5)) : Math.max(u, cb);
   const needCycle = Math.max(c.minBet, cyc - B);
   const needGoal = c.target - B;
   const bet = Math.min(effBet, needCycle, needGoal, avail, c.maxBet);
@@ -498,20 +522,25 @@ function computeAction(c, simB, simCyc, simCurBet, simLock, simLoss){
   };
 }
 
-function calcTolerance(avail, c, curB, curLs){
-  let b = avail, ls = curLs, cnt = 0, u = c.unit, cb = curB;
-  while(b >= c.minBet && cnt < 300){
-    if(c.dynScale){
-      const dynU = Math.max(c.minBet, Math.min(c.maxBet, Math.round(b * c.pct)));
-      if(dynU < u){ u = dynU; cb = Math.min(cb, dynU); }
-    }
+function calcTolerance(curBTotal, lockFloor, c, curBLevel, curLs, curCyc){
+  let bTotal = curBTotal, avail = Math.max(0, curBTotal - lockFloor);
+  let ls = curLs, cnt = 0, u = c.unit, cb = curBLevel, cyc = curCyc;
+  while(avail >= c.minBet && cnt < 300){
     const braking = (c.brakeOn && ls >= 3);
     const eff = braking ? Math.max(c.minBet, Math.round(u * 0.5)) : Math.max(u, cb);
-    const bet = Math.min(eff, b, c.maxBet);
+    const needCycle = Math.max(c.minBet, cyc - bTotal);
+    const bet = Math.min(eff, needCycle, avail, c.maxBet);
     if(bet < c.minBet) break;
-    b -= bet;
+    bTotal -= bet;
+    avail -= bet;
     ls++;
     cnt++;
+    if(c.dynScale && avail >= c.minBet){
+      const dynU = Math.max(c.minBet, Math.min(c.maxBet, Math.round(bTotal * c.pct)));
+      if(dynU < u && bTotal <= cyc - u * 3){
+        u = dynU; cb = dynU; cyc = Math.min(c.target, bTotal + dynU);
+      }
+    }
   }
   return cnt;
 }
@@ -687,15 +716,23 @@ function calc(){
   big.innerHTML = '<span id="baseBet">'+act.bet+'</span> <small>元</small>';
 
   const finishesCycle = (act.winEndBk >= cycleTarget);
-  const nextBetOnWin = finishesCycle ? c.unit : Math.min(c.maxBet, (act.braking ? c.unit : curBet + c.unit));
+  const nextUOnFinish = dynScale ? Math.max(c.minBet, Math.min(c.maxBet, Math.round(act.winEndBk * pct))) : c.unit;
+  const nextLockOnWin = (c.pinTrigger > 0 && act.winEndBk >= c.pinTrigger) ? c.startB : lockedFloor;
+  const nextAvailOnWin = Math.max(0, act.winEndBk - nextLockOnWin);
+  const rawNextBet = finishesCycle ? nextUOnFinish : Math.min(c.maxBet, (act.braking ? c.unit : curBet + c.unit));
+  const nextBetDisplay = finishesCycle
+    ? Math.min(nextUOnFinish, c.target - act.winEndBk, nextAvailOnWin, c.maxBet)
+    : Math.min(rawNextBet, Math.max(c.minBet, cycleTarget - act.winEndBk), c.target - act.winEndBk, nextAvailOnWin, c.maxBet);
   const winDesc = (act.winEndBk >= c.target)
     ? ('直接達標 <b>'+act.winEndBk+'</b> 提本畢業！')
     : (finishesCycle
-        ? ('達本階目標 <b>'+act.winEndBk+'</b>！立刻縮回基礎 <b>'+c.unit+'</b> 開下一階！')
-        : ('本金回升至 <b>'+act.winEndBk+'</b>，順風加 1 格下把押 <b>'+Math.min(nextBetOnWin, cycleTarget - act.winEndBk)+'</b> 補坑！'));
+        ? ('達本階目標 <b>'+act.winEndBk+'</b>！'+(dynScale ? ('動態調整每格為 <b>'+nextUOnFinish+'</b>') : ('立刻縮回基礎 <b>'+nextUOnFinish+'</b>'))+' 開下一階！')
+        : (act.braking
+            ? ('長莊斷龍！回升至 <b>'+act.winEndBk+'</b>，解除煞車恢復 <b>'+nextBetDisplay+'</b> 元！')
+            : ('本金回升至 <b>'+act.winEndBk+'</b>，順風加 1 格下把押 <b>'+nextBetDisplay+'</b> 補坑！')));
   $('formula').innerHTML = '贏了：'+winDesc+'<br>輸了：剩 <b>'+act.loseEndBk+'</b> 元，<b>絕不加注</b>維持平穩！';
 
-  const tol = calcTolerance(act.avail, c, curBet, lossStreak);
+  const tol = calcTolerance(c.B, lockedFloor, c, curBet, lossStreak, cycleTarget);
   $('meta1').innerHTML = '贏後本金：<b>'+act.winEndBk+'</b> 元';
   $('meta2').innerHTML = '輸後本金：<b>'+act.loseEndBk+'</b> 元';
   $('meta3').innerHTML = (isLocked ? '免費利潤可扛：<b>' : '純連輸耐力：<b>') + tol + ' 把</b>';
@@ -705,28 +742,31 @@ function calc(){
     ? ('🏆 這把贏了！（+'+act.bet+' → 翻倍 '+act.winEndBk+'！）')
     : (finishesCycle
         ? ('✅ 這把贏了！（+'+act.bet+' → 過本階 '+act.winEndBk+'）')
-        : ('✅ 這把贏了（+'+act.bet+' → '+act.winEndBk+' 順風+1格）'));
+        : (act.braking
+            ? ('✅ 斷龍贏了！（+'+act.bet+' → '+act.winEndBk+' 解除煞車）')
+            : ('✅ 這把贏了（+'+act.bet+' → '+act.winEndBk+' 順風+1格）')));
 
-  // Preview table: what happens if we win next 1..4 hands in a row!
+  // Preview table: what happens if we win next 1..4 hands in a row (including exact dynScale!)
   let html = '';
-  let sB = c.B, sCyc = cycleTarget, sCb = curBet, sLock = lockedFloor, sLs = lossStreak;
+  let sB = c.B, sCyc = cycleTarget, sCb = curBet, sLock = lockedFloor, sLs = lossStreak, sU = c.unit;
   for(let i = 0; i < 4; i++){
     if(sB >= c.target) break;
     if(c.pinTrigger > 0 && sB >= c.pinTrigger && sLock === 0) sLock = c.startB;
-    const a = computeAction(c, sB, sCyc, sCb, sLock, sLs);
+    const a = computeAction(c, sB, sCyc, sCb, sLock, sLs, sU);
     if(a.phase !== 'play') break;
     const nB = a.winEndBk;
     let statusTxt = '';
-    let nextCyc = sCyc, nextCb = sCb;
+    let nextCyc = sCyc, nextCb = sCb, nextU = sU;
     if(nB >= c.target){
       statusTxt = '🏆 翻倍提本畢業！';
     } else if(nB >= sCyc){
-      nextCyc = Math.min(c.target, nB + c.unit);
-      nextCb = c.unit;
-      statusTxt = '✅ 過階縮回 '+c.unit+(c.pinTrigger>0 && sLock===0 && nB>=c.pinTrigger ? '＋📌鎖本！' : '');
+      nextU = dynScale ? Math.max(c.minBet, Math.min(c.maxBet, Math.round(nB * pct))) : sU;
+      nextCyc = Math.min(c.target, nB + nextU);
+      nextCb = nextU;
+      statusTxt = (dynScale ? '✅ 過階動態→' : '✅ 過階縮回 ')+nextU+(c.pinTrigger>0 && sLock===0 && nB>=c.pinTrigger ? '＋📌鎖本！' : '');
     } else {
-      nextCb = a.braking ? c.unit : Math.min(c.maxBet, sCb + c.unit);
-      statusTxt = '📈 順風升注 '+nextCb;
+      nextCb = a.braking ? sU : Math.min(c.maxBet, sCb + sU);
+      statusTxt = a.braking ? ('🟢 斷龍解除→'+nextCb) : ('📈 順風升注 '+nextCb);
     }
     html += `<tr class="${i===0 ? 'active' : ''}">
       <td>${i===0 ? '👉 本把' : ('連贏第 '+(i+1)+' 把')}</td>
@@ -734,7 +774,7 @@ function calc(){
       <td class="win-cell">${nB}</td>
       <td>${statusTxt}</td>
     </tr>`;
-    sB = nB; sCyc = nextCyc; sCb = nextCb; sLs = 0;
+    sB = nB; sCyc = nextCyc; sCb = nextCb; sU = nextU; sLs = 0;
   }
   $('tbody').innerHTML = html;
   saveState();
@@ -819,8 +859,10 @@ function bankPartialProfit(){
   lockedFloor = 0;
   lossStreak = 0;
   $('bk').value = c.startB;
-  cycleTarget = Math.min(c.target, c.startB + c.unit);
-  curBet = c.unit;
+  const resetU = dynScale ? Math.max(c.minBet, Math.min(c.maxBet, Math.round(c.startB * pct))) : c.unit;
+  $('unit').value = resetU;
+  cycleTarget = Math.min(c.target, c.startB + resetU);
+  curBet = resetU;
   showNotice('win', '🏦 已落袋提領 +'+avail+' 元進銀行（累計 '+banked+' 元）！桌上留 '+c.startB+' 開始下一輪！');
   calc();
 }
@@ -861,8 +903,10 @@ function restartFromSafe(){
   safeExitCount++;
   lockedFloor = 0;
   lossStreak = 0;
-  cycleTarget = Math.min(c.target, c.B + c.unit);
-  curBet = c.unit;
+  const resetU = dynScale ? Math.max(c.minBet, Math.min(c.maxBet, Math.round(c.B * pct))) : c.unit;
+  $('unit').value = resetU;
+  cycleTarget = Math.min(c.target, c.B + resetU);
+  curBet = resetU;
   showNotice('info', '🔄 保本退場累計第 '+safeExitCount+' 次！起手 '+c.B+' 元完好無傷，免費開啟下一輪！');
   calc();
 }
@@ -896,9 +940,11 @@ function resetRound(){
   $('bk').value = c.startB;
   lockedFloor = 0;
   lossStreak = 0;
-  cycleTarget = Math.min(c.target, c.startB + c.unit);
-  curBet = c.unit;
-  showNotice('info', '🔄 本輪已重置為起手 '+c.startB+' 元（銀行已提回 '+banked+' 元完整保留）。');
+  const resetU = Math.max(c.minBet, Math.min(c.maxBet, Math.round(c.startB * pct)));
+  $('unit').value = resetU;
+  cycleTarget = Math.min(c.target, c.startB + resetU);
+  curBet = resetU;
+  showNotice('info', '🔄 本輪已重置為起手 '+c.startB+' 元（每格 '+resetU+' 元，銀行已提回 '+banked+' 元完整保留）。');
   calc();
 }
 
@@ -941,7 +987,19 @@ function loadState(){
 }
 
 $('bk').addEventListener('input', onBkInput);
-['startB','unit','target','pinTrigger'].forEach(id => {
+$('unit').addEventListener('input', () => {
+  const c = getCfg();
+  curBet = c.unit;
+  if(c.B < c.target) cycleTarget = Math.min(c.target, c.B + c.unit);
+  calc();
+});
+$('pinTrigger').addEventListener('input', () => {
+  const v = Math.floor(+$('pinTrigger').value || 0);
+  pinOn = (v > 0);
+  if(!pinOn) lockedFloor = 0;
+  calc();
+});
+['startB','target'].forEach(id => {
   $(id).addEventListener('input', () => calc());
 });
 
