@@ -273,11 +273,11 @@ function onBkInput(){
     lockedFloor = c.safeFloor;
     if(c.B >= cp){ cp = c.B; mode = 0; mLoss = 0; }
   }else if(lockedFloor === 0){
-    cp = c.safeFloor;
-    if(c.B >= cp){ mode = 0; mLoss = 0; }
+    if(cp < c.safeFloor) cp = c.safeFloor;
+    if(c.B >= cp){ cp = c.B; mode = 0; mLoss = 0; }
     else if(mode === 0){ mode = 1; mLoss = 0; }
   }else{
-    if(c.B >= cp){ mode = 0; mLoss = 0; }
+    if(c.B >= cp){ cp = c.B; mode = 0; mLoss = 0; }
     else if(mode === 0 && c.B < cp){ mode = 1; mLoss = 0; }
   }
   clearNotice();
@@ -349,7 +349,9 @@ function calc(){
   // Gears
   $('g0t').textContent = (isStage2 ? '第二關：衝'+c.target : '第一關：衝'+c.pinTrigger);
   $('g1t').textContent = '最多'+c.maxMLoss+'把｜回'+cp;
-  $('g2t').textContent = '3連封'+c.cap1+' / <'+c.deepTh+'封'+c.cap2;
+  $('g2t').textContent = isStage2
+    ? ('3連封'+c.cap1+'｜純利潤<'+c.cap1+'保本')
+    : ('3連封'+c.cap1+' / <'+c.deepTh+'封'+c.cap2);
 
   const isDeep = (mode===2 && c.B < c.deepTh);
 
