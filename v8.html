@@ -56,6 +56,8 @@ input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);bac
 .hero-input.ins2{border-color:#10b981}
 .hero-input.ins2f{border-color:var(--cyan)}
 .hero-input.win-in{border-color:var(--green)}
+.bk-wrap{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}
+.b-scale{background:#1d4ed8;padding:0 12px;font-size:12px;line-height:1.35;white-space:nowrap}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .acts-sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 button{cursor:pointer;border:0;border-radius:8px;padding:12px 10px;font-size:14px;font-weight:700;color:#fff}
@@ -177,8 +179,11 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute);user-select:none
     <div class="gear" id="gs2"><b>③ 免費3連</b><span id="gs2t">鎖1000衝2000</span></div>
   </div>
 
-  <label for="bk">輸入目前本金（整數，隨時可手動改）</label>
-  <input id="bk" class="hero-input" type="number" value="1000" min="0" step="1">
+  <label for="bk">輸入目前本金（整數；若帶不同本金進場可按右鍵照比例重設）</label>
+  <div class="bk-wrap">
+    <input id="bk" class="hero-input" type="number" value="1000" min="0" step="1">
+    <button class="b-scale" onclick="applyFromCurrent()">📐 照此本金<br>按比例重設</button>
+  </div>
 
   <div class="acts">
     <button class="b-red" id="btnLose" onclick="recordLose()">💥 這槍沒過（-100）</button>
@@ -289,7 +294,11 @@ function saveState(){
 
 function pushHistory(){
   const c = getCfg();
-  historyStack.push({B: c.B, lockedFloor, banked, pullCount, safeExitCount});
+  historyStack.push({
+    B: c.B, lockedFloor, banked, pullCount, safeExitCount,
+    s1Ticket: c.s1Ticket, pinTrigger: c.pinTrigger, safeFloor: c.safeFloor,
+    target: c.target, recCap: c.recCap
+  });
   if(historyStack.length > 100) historyStack.shift();
   $('btnUndo').disabled = false;
 }
@@ -299,28 +308,64 @@ function showNotice(cls, msg){ const n=$('notice'); n.className='banner '+cls; n
 
 function updatePresetHighlight(){
   const c = getCfg();
-  $('pre100').className = 'preset' + (c.s1Ticket===100 && c.pinTrigger===c.safeFloor+300 ? ' on' : '');
-  $('pre50').className  = 'preset' + (c.s1Ticket===50  && c.pinTrigger===c.safeFloor+150 ? ' on' : '');
-  $('pre30').className  = 'preset' + (c.s1Ticket===30  && c.pinTrigger===c.safeFloor+90  ? ' on' : '');
-  $('cap100').className = 'cap-pill' + (c.recCap===100 ? ' on' : '');
-  $('cap0').className   = 'cap-pill' + (c.recCap===0   ? ' on' : '');
-  $('cap60').className  = 'cap-pill' + (c.recCap===60  ? ' on' : '');
+  const t100 = Math.max(10, Math.round(c.safeFloor * 0.10));
+  const t50  = Math.max(10, Math.round(c.safeFloor * 0.05));
+  const t30  = Math.max(10, Math.round(c.safeFloor * 0.03));
+  const c100 = Math.max(10, Math.round(c.safeFloor * 0.10));
+  const c60  = Math.max(10, Math.round(c.safeFloor * 0.06));
+  $('pre100').className = 'preset' + (c.s1Ticket===t100 && c.pinTrigger===c.safeFloor+t100*3 ? ' on' : '');
+  $('pre50').className  = 'preset' + (c.s1Ticket===t50  && c.pinTrigger===c.safeFloor+t50*3  ? ' on' : '');
+  $('pre30').className  = 'preset' + (c.s1Ticket===t30  && c.pinTrigger===c.safeFloor+t30*3  ? ' on' : '');
+  $('cap100').className = 'cap-pill' + (c.recCap===c100 ? ' on' : '');
+  $('cap0').className   = 'cap-pill' + (c.recCap===0    ? ' on' : '');
+  $('cap60').className  = 'cap-pill' + (c.recCap===c60  ? ' on' : '');
 }
 
-function applyPreset(tkt){
+function applyPreset(tktBase1000){
   const c = getCfg();
+  pushHistory();
+  const ratio = tktBase1000 / 1000;
+  const tkt = Math.max(10, Math.min(500, Math.round(c.safeFloor * ratio)));
+  const newPin = c.safeFloor + tkt * 3;
   $('s1Ticket').value = tkt;
-  $('pinTrigger').value = c.safeFloor + tkt * 3;
-  // 若目前剛在初始本金且未鎖本，直接清訊息重算
+  $('pinTrigger').value = newPin;
+  // 紅隊修正 Bug#2：切換檔位時同步校正 lockedFloor，避免切回高門檻後鎖死狀態殘留！
+  lockedFloor = (c.B >= newPin) ? c.safeFloor : 0;
   clearNotice();
-  showNotice('info', '✨ 已切換為「'+tkt+'元 2連造彈 → '+(c.safeFloor+tkt*3)+' 鎖本」檔位！');
+  showNotice('info', '✨ 已切換為「'+tkt+'元 2連造彈 → '+newPin+' 鎖本」檔位！');
   calc();
 }
 
-function setRecCap(cap){
+function setRecCap(capBase1000){
+  const c = getCfg();
+  const cap = capBase1000 === 0 ? 0 : Math.max(10, Math.min(500, Math.round(c.safeFloor * (capBase1000 / 1000))));
   $('recCap').value = cap;
   clearNotice();
-  showNotice('info', cap===0 ? '⚡ 已切換為「回血不封頂（最快直回 1000）」' : '🛡️ 已切換為「回血封頂 '+cap+' 元（不梭哈防暴斃）」');
+  showNotice('info', cap===0 ? '⚡ 已切換為「回血不封頂（最快直回 '+c.safeFloor+'）」' : '🛡️ 已切換為「回血封頂 '+cap+' 元（不梭哈防暴斃）」');
+  calc();
+}
+
+function applyFromCurrent(){
+  const curB = Math.floor(+$('bk').value || 0);
+  if(curB < 100){
+    showNotice('lose', '⛔ 目前本金需至少 100 元才能按比例重設。');
+    return;
+  }
+  pushHistory();
+  const c = getCfg();
+  const oldRatio = Math.min(0.25, Math.max(0.03, c.s1Ticket / c.safeFloor));
+  const oldCapRatio = c.recCap === 0 ? 0 : Math.min(0.25, Math.max(0.03, c.recCap / c.safeFloor));
+  const newTkt = Math.max(10, Math.min(500, Math.round(curB * oldRatio)));
+  const newPin = curB + newTkt * 3;
+  const newCap = oldCapRatio === 0 ? 0 : Math.max(10, Math.min(500, Math.round(curB * oldCapRatio)));
+  $('safeFloor').value = curB;
+  $('target').value = curB * 2;
+  $('s1Ticket').value = newTkt;
+  $('pinTrigger').value = newPin;
+  $('recCap').value = newCap;
+  lockedFloor = 0;
+  activeRow = 0;
+  showNotice('info', '📐 已以目前本金 '+curB+' 元按比例重設：門票 '+newTkt+' → 過 '+newPin+' 鎖本，目標 '+(curB*2)+' 元！');
   calc();
 }
 
@@ -364,8 +409,8 @@ function computeAction(c){
   }
   if(!isStage2){
     if(c.B >= c.safeFloor){
-      // 第一關：2連造子彈衝 pinTrigger（動態縮注不浪費多出零頭）
-      const base = Math.min(c.s1Ticket, Math.max(c.minBet, Math.ceil((c.pinTrigger - c.B) / 3)));
+      // 第一關：2連造子彈衝 pinTrigger（動態縮注不浪費多出零頭，且不超過桌限 maxBet/2）
+      const base = Math.min(c.s1Ticket, Math.floor(c.maxBet / 2), Math.max(c.minBet, Math.ceil((c.pinTrigger - c.B) / 3)));
       if(base > avail || base * 2 > c.maxBet){
         return { phase: 'bust', avail, bet: 0, steps: 0, winEndBk: c.B, loseEndBk: c.B };
       }
@@ -389,23 +434,25 @@ function computeAction(c){
       };
     }
   } else {
-    // 第二關：純利潤免費衝 2000（絕不觸碰 lockedFloor）
+    // 第二關：純利潤免費衝目標（絕不觸碰 lockedFloor）
     if(avail < c.minBet){
       return { phase: 'safe', avail, bet: 0, steps: 0, winEndBk: c.B, loseEndBk: c.B };
     }
     const gap = c.target - c.B;
-    // 紅隊優化②：缺口 <= 500 且純利潤夠覆蓋 → 單把直衝 2000（收官率 90%+）
-    if(gap <= 500 && avail >= gap){
-      const bet = Math.min(gap, avail, c.maxBet);
+    const finishTh = Math.round(c.safeFloor * 0.5);
+    // 紅隊修正 Bug#1：單把收尾保底 minBet(10)，避免 1995 差 5 元時叫出低於最小注的 5 元！
+    if(gap <= finishTh && avail >= Math.max(c.minBet, gap)){
+      const bet = Math.min(Math.max(c.minBet, gap), avail, c.maxBet);
       return {
         phase: 's2_finish', avail, bet, steps: 1,
         winEndBk: c.B + bet,
         loseEndBk: c.B - bet
       };
     }
-    // 紅隊優化①：純利潤變厚時自動按 1/3 放大 3 連門票（上限 143 對應一發+1001）
-    const scaledTkt = Math.max(c.s1Ticket, Math.min(143, Math.floor(avail / 3)));
-    let base = Math.min(scaledTkt, Math.max(c.minBet, Math.ceil(gap / 7)));
+    // 紅隊修正 Bug#6：3 連門票上限受桌限 maxBet/4 (250) 保護，避免大本金被誤判保本退場！
+    const maxS2Cap = Math.min(Math.floor(c.maxBet / 4), Math.max(143, Math.ceil(c.safeFloor / 7)));
+    const scaledTkt = Math.min(maxS2Cap, Math.max(c.s1Ticket, Math.floor(avail / 3)));
+    let base = Math.min(scaledTkt, Math.floor(c.maxBet / 4), Math.max(c.minBet, Math.ceil(gap / 7)));
     if(base > avail || base * 4 > c.maxBet){
       return { phase: 'safe', avail, bet: 0, steps: 0, winEndBk: c.B, loseEndBk: c.B };
     }
@@ -676,7 +723,11 @@ function recordLose(){
   activeRow = 0;
 
   if(act.phase === 's1'){
-    showNotice('warn', '🟠 沒過剩 '+newB+' 元，自動進入「2 連回血區」（封頂 '+(c.recCap||'無')+'），中一次 2 連就滿血彈回 '+c.safeFloor+'！');
+    if(newB < c.safeFloor){
+      showNotice('warn', '🟠 沒過剩 '+newB+' 元，自動進入「2 連回血區」（封頂 '+(c.recCap||'無')+'），中一次 2 連就滿血彈回 '+c.safeFloor+'！');
+    } else {
+      showNotice('info', '🟦 沒過剩 '+newB+' 元（仍高於保本線 '+c.safeFloor+'），繼續第一關 2 連衝 '+c.pinTrigger+'！');
+    }
   } else if(act.phase === 'rec'){
     if(newB < c.minBet){
       showNotice('lose', '⛔ 本金已低於最小注額。可按「撤銷上一步」或「重置本輪」。');
@@ -741,6 +792,11 @@ function undo(){
   if(!historyStack.length) return;
   const p = historyStack.pop();
   $('bk').value = p.B;
+  if(p.s1Ticket != null) $('s1Ticket').value = p.s1Ticket;
+  if(p.pinTrigger != null) $('pinTrigger').value = p.pinTrigger;
+  if(p.safeFloor != null) $('safeFloor').value = p.safeFloor;
+  if(p.target != null) $('target').value = p.target;
+  if(p.recCap != null) $('recCap').value = p.recCap;
   lockedFloor = p.lockedFloor;
   banked = p.banked;
   pullCount = p.pullCount;
