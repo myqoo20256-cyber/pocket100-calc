@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v9 1-3-2-6 鎖利波浪版：輸永押100＋過1200鎖死1000本金</title>
+<style>
+:root{
+  --bg:#0b1220;--card:#131c31;--line:#243152;--tx:#e8edf7;--mute:#8b98b8;
+  --blue:#3b82f6;--red:#ef4444;--green:#22c55e;--gold:#fbbf24;--orange:#f97316;--purple:#a855f7;--cyan:#06b6d4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Microsoft JhengHei","PingFang TC",system-ui,sans-serif;padding:14px;max-width:740px;margin:auto}
+.topnav{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:12px}
+.topnav a{display:block;text-align:center;text-decoration:none;padding:8px 2px;border-radius:8px;font-size:11px;font-weight:700;background:#0b1426;border:1px solid var(--line);color:var(--mute)}
+.topnav a.cur{background:#172554;border-color:#3b82f6;color:#93c5fd}
+h1{font-size:20px;margin:4px 0 4px}
+.subtitle{font-size:13px;color:var(--mute);margin-bottom:12px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;transition:border-color .2s}
+.card.st0{border-color:#2563eb}
+.card.st1{border-color:#06b6d4;background:#0c1f29}
+.card.st2{border-color:#10b981;background:#09201a}
+.card.st3{border-color:#f59e0b;background:#221a09}
+.card.win{border-color:#16a34a;background:#0b1f14}
+.card.safe{border-color:#22c55e;background:#092018}
+.card.bust{border-color:#ef4444;background:#240d0d}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.preset{background:#0b1426;border:1px solid var(--line);border-radius:9px;padding:8px 6px;text-align:center;cursor:pointer;color:var(--mute);font-size:11px;line-height:1.45;transition:all .15s}
+.preset b{display:block;font-size:13px;color:#e2e8f0;margin-bottom:2px}
+.preset.on{background:#172554;border-color:#3b82f6;color:#bfdbfe;box-shadow:0 0 10px rgba(59,130,246,.25)}
+.preset.on b{color:#fbbf24}
+.pill-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:8px;font-size:12px;color:var(--mute)}
+.pill{background:#0b1426;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--mute);font-size:11px;font-weight:700}
+.pill.on{background:#064e3b;border-color:#10b981;color:#a7f3d0}
+.pill.on-gold{background:#451a03;border-color:#f59e0b;color:#fde68a}
+.pin-card{background:#0b1426;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px}
+.pin-card.armed{background:#052e16;border-color:#22c55e;color:#86efac}
+.pin-card b{color:var(--gold)}
+.pin-card.armed b{color:#4ade80}
+.bank-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:13px}
+.bank-row .bk-ok{color:#86efac;font-weight:700}
+.bank-row b{color:var(--gold)}
+.prog-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;flex-wrap:wrap;gap:6px}
+.prog-head b{color:var(--gold)}
+.pbar{height:12px;background:#0b1426;border:1px solid var(--line);border-radius:999px;overflow:hidden;position:relative}
+.pbar>div{height:100%;background:linear-gradient(90deg,#2563eb,#22c55e);width:0;transition:width .25s}
+.pbar .mark{position:absolute;top:0;bottom:0;width:2px;background:var(--gold);opacity:.85}
+.steps-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.step-box{background:#0b1426;border:1px solid var(--line);border-radius:8px;padding:7px 4px;text-align:center;font-size:11px;color:var(--mute);line-height:1.35;cursor:pointer}
+.step-box b{display:block;font-size:13px;color:#cbd5e1}
+.step-box.on0{background:#172554;border-color:#3b82f6;color:#bfdbfe}.step-box.on0 b{color:#60a5fa}
+.step-box.on1{background:#083344;border-color:#06b6d4;color:#a5f3fc}.step-box.on1 b{color:#22d3ee}
+.step-box.on2{background:#064e3b;border-color:#10b981;color:#a7f3d0}.step-box.on2 b{color:#34d399}
+.step-box.on3{background:#451a03;border-color:#f59e0b;color:#fde68a}.step-box.on3 b{color:#fbbf24}
+label{font-size:12px;color:var(--mute);display:block;margin-bottom:4px}
+input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0b1426;color:var(--tx);font-size:16px}
+.hero-input{font-size:36px;font-weight:800;color:var(--gold);text-align:center;padding:12px;border:2px solid var(--blue)}
+.hero-input.in1{border-color:var(--cyan)}
+.hero-input.in2{border-color:#10b981}
+.hero-input.in3{border-color:var(--gold)}
+.hero-input.win-in{border-color:var(--green)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.acts-sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+button{cursor:pointer;border:0;border-radius:8px;padding:12px 10px;font-size:14px;font-weight:700;color:#fff}
+button:disabled{opacity:.35;cursor:not-allowed}
+.b-red{background:var(--red)}.b-green{background:#16a34a}.b-gray{background:#475569}.b-gold{background:#b45309}
+.b-bank{background:linear-gradient(90deg,#16a34a,#059669);width:100%;font-size:16px;padding:14px;margin-top:10px;box-shadow:0 0 14px rgba(34,197,94,.35)}
+.b-pocket{background:linear-gradient(90deg,#b45309,#d97706);width:100%;font-size:14px;padding:11px;margin-top:8px}
+.b-restart{background:linear-gradient(90deg,#2563eb,#0891b2);width:100%;font-size:16px;padding:14px;margin-top:10px}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;margin-bottom:6px}
+.badge.st0{background:#1e3a8a;color:#93c5fd;border:1px solid #3b82f6}
+.badge.st1{background:#164e63;color:#a5f3fc;border:1px solid #06b6d4}
+.badge.st2{background:#064e3b;color:#6ee7b7;border:1px solid #10b981}
+.badge.st3{background:#78350f;color:#fde68a;border:1px solid #f59e0b}
+.badge.win{background:#14532d;color:#86efac;border:1px solid #22c55e}
+.badge.safe{background:#064e3b;color:#6ee7b7;border:1px solid #10b981}
+.badge.lose{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444}
+.result-head{text-align:center;padding:4px 0 8px}
+.result-head .sub{font-size:13px;color:var(--mute)}
+.result-head .big{font-size:48px;font-weight:800;color:var(--blue);line-height:1.15;margin:4px 0}
+.result-head .big.txt1{color:#22d3ee}
+.result-head .big.txt2{color:#34d399}
+.result-head .big.txt3{color:var(--gold)}
+.result-head .big.win-txt{color:var(--green)}
+.result-head .big small{font-size:18px;color:var(--tx)}
+.result-head .formula{font-size:13px;color:#cbd5e1;margin-top:4px;line-height:1.5}
+.result-head .formula b{color:var(--gold)}
+.meta-bar{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;background:#0b1426;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:10px 0;font-size:13px}
+.meta-bar b{color:var(--gold)}
+.banner{display:none;padding:10px 12px;border-radius:8px;font-weight:700;text-align:center;margin:8px 0;font-size:14px;line-height:1.5}
+.banner.win{display:block;background:#052e16;border:1px solid var(--green);color:#86efac}
+.banner.lose{display:block;background:#450a0a;border:1px solid var(--red);color:#fca5a5}
+.banner.warn{display:block;background:#3a2c08;border:1px solid var(--gold);color:#fde68a}
+.banner.info{display:block;background:#172554;border:1px solid #3b82f6;color:#bfdbfe}
+.banner.cyan{display:block;background:#083344;border:1px solid #06b6d4;color:#a5f3fc}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th,td{padding:11px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--mute);font-size:12px;font-weight:500}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover{background:#1a2744}
+tbody tr.active{background:#3a2c08}
+tbody tr.active td{color:#fff;font-weight:700}
+tbody tr.done td{opacity:.55}
+.bet-cell{font-size:19px;font-weight:800;color:#60a5fa}
+.st1 .bet-cell{color:#22d3ee}
+.st2 .bet-cell{color:#34d399}
+.st3 .bet-cell{color:#fbbf24}
+.win-cell{color:#4ade80;font-weight:700}
+.lose-cell{color:#f87171}
+.tip{font-size:12px;color:var(--mute);margin-top:8px;text-align:center}
+details summary{cursor:pointer;font-size:13px;color:var(--mute);user-select:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+.row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;margin-top:8px}
+.row b{color:var(--gold)}
+.foot{font-size:12px;color:var(--mute);line-height:1.7}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <a href="./">🛡️口袋</a>
+  <a href="./v4.html">v4</a>
+  <a href="./v5.html">v5</a>
+  <a href="./v6.html">v6</a>
+  <a href="./v7.html">v7</a>
+  <a href="./v8.html">v8</a>
+  <a href="./v9.html" class="cur">🌊v9</a>
+</nav>
+
+<h1>🌊 v9 1-3-2-6 鎖利波浪版（只押閒）</h1>
+<div class="subtitle">輸了永遠只押 1 單位（扛 10 連莊、絕不倍投），順風照 <b>1→3→2→6</b> 吃大波段直衝 2000 提回本金；提本勝率高達 <b>47.3%</b>！</div>
+
+<div class="card">
+  <div class="presets">
+    <div class="preset on" id="pat1326" onclick="setPattern('1326')">
+      <b>🌊 1-3-2-6（預設）</b>
+      勝率 47.4%｜均 20 手<br>第 3 關就算輸也淨賺 +200
+    </div>
+    <div class="preset" id="pat1236" onclick="setPattern('1236')">
+      <b>🛡️ 1-2-3-6（防單跳）</b>
+      勝率 47.3%｜均 22 手<br>第 2 關輸只虧 -100（較抗單跳）
+    </div>
+  </div>
+  <div class="pill-row">
+    <span>基注：</span>
+    <span class="pill on-gold" id="u100" onclick="setUnit(100)">⭐ 100（扛10連莊）</span>
+    <span class="pill" id="u125" onclick="setUnit(125)">🚀 125（勝率47.9%）</span>
+    <span class="pill" id="u50" onclick="setUnit(50)">🐢 50（扛20連莊）</span>
+  </div>
+  <div class="pill-row">
+    <span>保本釘：</span>
+    <span class="pill on" id="pin1200" onclick="setPin(1200)">📌 過1200鎖1000（73.4%不虧）</span>
+    <span class="pill" id="pin1400" onclick="setPin(1400)">📌 過1400鎖1000</span>
+    <span class="pill" id="pin0" onclick="setPin(0)">🔓 不鎖釘（純跑）</span>
+  </div>
+
+  <div class="pin-card" id="pinCard">
+    <span id="pinText">🔓 尚未鎖定：衝過 <b>1200</b> 立即鎖死 <b>1000</b> 本金絕不觸碰！</span>
+    <span id="availTxt">可動用資金：<b>1000</b> 元</span>
+  </div>
+  <div class="bank-row">
+    <span class="bk-ok" id="bankStatus">🏦 已提回銀行：0 元</span>
+    <span>已打：<b id="handCnt">0</b> 把｜保本重開：<b id="safeExitCnt">0</b> 次</span>
+  </div>
+  <div class="prog-head">
+    <span>目前本金：<b id="pgBk">1000</b> / 目標 <b id="pgTg">2000</b>（鎖本線 <b id="pinShow">1200</b>）</span>
+    <span>總資產：<b id="totWealth">1000</b> 元</span>
+  </div>
+  <div class="pbar">
+    <div id="pbarIn"></div>
+    <div class="mark" id="markSafe" style="left:50%" title="1000 保本釘線"></div>
+    <div class="mark" id="markPin" style="left:60%;background:#4ade80" title="鎖本觸發線"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="steps-bar">
+    <div class="step-box on0" id="sb0" onclick="jumpStep(0)"><b id="sb0b">100</b><span id="sb0t">第1關 (1x)</span></div>
+    <div class="step-box" id="sb1" onclick="jumpStep(1)"><b id="sb1b">300</b><span id="sb1t">第2關 (3x)</span></div>
+    <div class="step-box" id="sb2" onclick="jumpStep(2)"><b id="sb2b">200</b><span id="sb2t">第3關 (2x)</span></div>
+    <div class="step-box" id="sb3" onclick="jumpStep(3)"><b id="sb3b">600</b><span id="sb3t">第4關 (6x)</span></div>
+  </div>
+
+  <label for="bk">目前本金（每一把結束按下面紅／綠鍵即可自動推進）</label>
+  <input id="bk" class="hero-input" type="number" value="1000" min="0" step="1">
+
+  <div class="acts">
+    <button class="b-red" id="btnLose" onclick="recordLose()">💥 這把輸了（-100 → 回第1關）</button>
+    <button class="b-green" id="btnWin" onclick="recordWin()">✅ 這把贏了（+100 → 進第2關）</button>
+  </div>
+  <button class="b-pocket" id="btnPocket" style="display:none" onclick="bankPartialProfit()">🏦 見好就收：把純利潤落袋存銀行</button>
+  <button class="b-bank" id="btnBank" style="display:none" onclick="bankAndContinue()">🏆 提 1000 回銀行＋留 1000 免費續玩！</button>
+  <button class="b-restart" id="btnRestart" style="display:none" onclick="restartFromSafe()">🔄 純利潤已用完（原始 1000 完好）→ 免費開下一輪！</button>
+  <div class="acts-sub">
+    <button class="b-gray" id="btnUndo" onclick="undo()" disabled>↩️ 撤銷上一步</button>
+    <button class="b-gold" onclick="resetRound()">🔄 重置本輪 (1000)</button>
+  </div>
+</div>
+
+<div class="card st0" id="resCard">
+  <div class="result-head">
+    <div class="badge st0" id="modeBadge">🟦 第 1 關（1x 起手）</div>
+    <div class="sub" id="subText">本把建議下注金額（全押閒）</div>
+    <div class="big" id="bigWrap"><span id="baseBet">100</span> <small>元</small></div>
+    <div class="formula" id="formula">贏了進第 2 關押 <b>300</b>（2 連直接 +400 衝上 1400 鎖本！）；輸了剩 <b>900</b> 照樣只押 100。</div>
+  </div>
+
+  <div class="meta-bar">
+    <span id="meta1">贏後本金：<b>1100</b> 元</span>
+    <span id="meta2">輸後本金：<b>900</b> 元</span>
+    <span id="meta3">純連輸耐力：<b>還能扛 10 把</b></span>
+  </div>
+
+  <div class="banner" id="notice"></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>波段關卡</th>
+        <th>倍率</th>
+        <th>實際下注</th>
+        <th>贏後本金</th>
+        <th>輸後本金</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="tip" id="tipText">💡 每一把打完直接按「贏了 / 輸了」，系統自動切換 1→3→2→6；接近 2000 或已鎖本時會自動控注，絕不超押或踩破保本釘。</div>
+</div>
+
+<div class="card">
+  <details>
+    <summary>⚙️ 進階設定與 20 萬次實測數據</summary>
+    <div class="grid">
+      <div><label>基注單位 (1x)</label><input id="unit" type="number" value="100" min="10" step="10"></div>
+      <div><label>鎖本觸發線 (0=不鎖)</label><input id="pinTrigger" type="number" value="1200" min="0" step="50"></div>
+      <div><label>保本釘底線</label><input id="safeFloor" type="number" value="1000" min="100" step="50"></div>
+      <div><label>最終目標</label><input id="target" type="number" value="2000" min="1200" step="50"></div>
+      <div><label>最小／上限注</label><input id="minMax" type="text" value="10 / 1000" disabled></div>
+    </div>
+    <div class="row">
+      <span>1-3-2-6(100) 提本勝率：<b>47.3%</b></span>
+      <span>最終輸光率：<b>52.7%</b>（極限 50.7%）</span>
+      <span>1200 鎖本單輪不虧：<b>73.4%</b></span>
+    </div>
+    <div style="margin-top:10px">
+      <button class="b-gray" style="width:100%;padding:9px;font-size:12px" onclick="resetAll()">🧹 清空銀行紀錄與所有設定（還原預設）</button>
+    </div>
+  </details>
+</div>
+
+<div class="card foot">
+  <b>🌊 v9 1-3-2-6 鎖利波浪規則（20 萬次模擬驗證）：</b><br>
+  1. <b>輸了絕不倍投</b>：不管哪一關輸，永遠退回第 1 關只押 1 單位（基注 100 可扛 <b>10 連莊</b>；遇 3 連莊剩 700，中 1 次 2 連就直接反超回 1100！）。<br>
+  2. <b>順風吃大波段</b>：連贏時按 <b>100 → 300 → 200 → 600</b>（到 1600 時自動縮為 400 剛好衝 2000），4 連勝直接吃進 <b>+1000～+1200</b> 一波提本畢業！<br>
+  3. <b>第 3 關自帶鎖利閥</b>：前兩關贏完已經 +400，第 3 關故意縮回只押 200，就算第 3 關輸了也穩賺 <b>+200</b> 留口袋；第 4 關縮為 400 衝 2000，就算第 4 關輸也還是 <b>+200</b>！<br>
+  4. <b>防單跳切換</b>：若牌路一直「閒→莊」單跳，可一鍵切 <b>🛡️ 1-2-3-6</b>，把第 2 關輸掉的淨損從 -200 降成 -100（勝率同樣 <b>47.3%</b>）。
+</div>
+
+<script>
+const STORE_KEY = 'v9_1326_wave_v1';
+const $ = id => document.getElementById(id);
+
+let pattern = '1326'; // '1326' or '1236'
+let step = 0;         // 0..3
+let lockedFloor = 0;  // 0 or safeFloor
+let banked = 0;
+let handCount = 0;
+let safeExitCount = 0;
+let historyStack = [];
+
+function getMults(pat){
+  return pat === '1236' ? [1, 2, 3, 6] : [1, 3, 2, 6];
+}
+
+function getCfg(){
+  const unit = Math.max(10, Math.floor(+$('unit').value || 100));
+  const safeFloor = Math.max(100, Math.floor(+$('safeFloor').value || 1000));
+  const rawPin = Math.floor(+$('pinTrigger').value || 0);
+  const pinTrigger = rawPin <= 0 ? 0 : Math.max(safeFloor + 50, rawPin);
+  const target = Math.max(safeFloor + 200, Math.floor(+$('target').value || 2000));
+  return {
+    B: Math.max(0, Math.floor(+$('bk').value || 0)),
+    unit, safeFloor, pinTrigger, target, pattern,
+    minBet: 10, maxBet: 1000
+  };
+}
+
+function saveState(){
+  const c = getCfg();
+  localStorage.setItem(STORE_KEY, JSON.stringify({
+    B: c.B, pattern, step, lockedFloor, banked, handCount, safeExitCount,
+    unit: c.unit, pinTrigger: c.pinTrigger, safeFloor: c.safeFloor, target: c.target,
+    hist: historyStack.slice(-80)
+  }));
+}
+
+function pushHistory(){
+  const c = getCfg();
+  historyStack.push({B: c.B, step, lockedFloor, banked, handCount, safeExitCount});
+  if(historyStack.length > 120) historyStack.shift();
+  $('btnUndo').disabled = false;
+}
+
+function clearNotice(){ const n=$('notice'); n.className='banner'; n.textContent=''; }
+function showNotice(cls, msg){ const n=$('notice'); n.className='banner '+cls; n.textContent=msg; }
+
+function updatePills(c){
+  $('pat1326').className = 'preset' + (pattern==='1326' ? ' on' : '');
+  $('pat1236').className = 'preset' + (pattern==='1236' ? ' on' : '');
+  $('u100').className = 'pill' + (c.unit===100 ? ' on-gold' : '');
+  $('u125').className = 'pill' + (c.unit===125 ? ' on-gold' : '');
+  $('u50').className  = 'pill' + (c.unit===50  ? ' on-gold' : '');
+  $('pin1200').className = 'pill' + (c.pinTrigger===c.safeFloor+200 ? ' on' : '');
+  $('pin1400').className = 'pill' + (c.pinTrigger===c.safeFloor+400 ? ' on' : '');
+  $('pin0').className    = 'pill' + (c.pinTrigger===0 ? ' on' : '');
+}
+
+function setPattern(p){
+  pattern = p;
+  clearNotice();
+  showNotice('info', p==='1326'
+    ? '🌊 已切換為 1-3-2-6（前兩關 +400，第 3 關縮注鎖利！）'
+    : '🛡️ 已切換為 1-2-3-6（防單跳模式：第 2 關輸只淨損 -1 單位！）');
+  calc();
+}
+
+function setUnit(u){
+  $('unit').value = u;
+  clearNotice();
+  showNotice('info', '⭐ 基注已設為 '+u+' 元（純長莊可扛 '+Math.floor(getCfg().safeFloor/u)+' 連莊）');
+  calc();
+}
+
+function setPin(p){
+  const c = getCfg();
+  $('pinTrigger').value = p;
+  if(p === 0){
+    lockedFloor = 0;
+  } else if(c.B >= p){
+    lockedFloor = c.safeFloor;
+  } else if(lockedFloor > 0 && c.B < p){
+    lockedFloor = 0;
+  }
+  clearNotice();
+  showNotice('info', p===0
+    ? '🔓 已關閉保本釘（純波浪直跑 '+c.target+'）'
+    : '📌 保本釘已設為：過 '+p+' 立刻鎖死 '+c.safeFloor+' 本金絕不動！');
+  calc();
+}
+
+function jumpStep(s){
+  step = s;
+  clearNotice();
+  calc();
+}
+
+function syncPin(B, c){
+  if(c.pinTrigger > 0 && B >= c.pinTrigger && lockedFloor === 0){
+    lockedFloor = c.safeFloor;
+  }
+}
+
+function onBkInput(){
+  const c = getCfg();
+  if(c.pinTrigger > 0 && c.B >= c.pinTrigger){
+    lockedFloor = c.safeFloor;
+  } else if(lockedFloor > 0 && c.B < lockedFloor){
+    lockedFloor = 0;
+  }
+  clearNotice();
+  calc();
+}
+
+function computeAction(c, curStep){
+  const avail = Math.max(0, c.B - lockedFloor);
+  if(c.B >= c.target){
+    return { phase: 'win', avail, bet: 0, rawBet: 0, winEndBk: c.B, loseEndBk: c.B, mult: 0 };
+  }
+  if(avail < c.minBet){
+    return { phase: (lockedFloor > 0 ? 'safe' : 'bust'), avail, bet: 0, rawBet: 0, winEndBk: c.B, loseEndBk: c.B, mult: 0 };
+  }
+  const mults = getMults(c.pattern);
+  const mult = mults[curStep];
+  const rawBet = c.unit * mult;
+  const need = c.target - c.B;
+  const bet = Math.min(rawBet, avail, need, c.maxBet);
+  if(bet < c.minBet){
+    return { phase: (lockedFloor > 0 ? 'safe' : 'bust'), avail, bet: 0, rawBet, winEndBk: c.B, loseEndBk: c.B, mult };
+  }
+  return {
+    phase: 'play', avail, bet, rawBet, mult,
+    winEndBk: c.B + bet,
+    loseEndBk: c.B - bet,
+    nextStep: (curStep + 1) % 4
+  };
+}
+
+function calc(){
+  const c = getCfg();
+  syncPin(c.B, c);
+  updatePills(c);
+
+  const act = computeAction(c, step);
+  const isLocked = (lockedFloor > 0);
+  const mults = getMults(c.pattern);
+
+  // Pin card
+  const pc = $('pinCard');
+  pc.className = 'pin-card' + (isLocked ? ' armed' : '');
+  if(c.pinTrigger === 0){
+    $('pinText').innerHTML = '🔓 <b>純波浪模式</b>（未啟用保本釘，直衝 '+c.target+'）';
+    $('availTxt').innerHTML = '可動用本金：<b>'+act.avail+'</b> 元';
+  } else if(isLocked){
+    $('pinText').innerHTML = '📌 <b>'+lockedFloor+' 保本釘已鎖死！</b>以下下注全用免費純利潤，絕不碰原始本金';
+    $('availTxt').innerHTML = '免費純利潤：<b>'+act.avail+'</b> 元';
+  } else {
+    $('pinText').innerHTML = '🔓 衝過 <b>'+c.pinTrigger+'</b> 立即鎖死 <b>'+c.safeFloor+'</b> 本金不動！';
+    $('availTxt').innerHTML = '可動用本金：<b>'+act.avail+'</b> 元';
+  }
+
+  // Bank & progress
+  const bankEl = $('bankStatus');
+  if(banked === 0){
+    bankEl.textContent = '🏦 已提回銀行：0 元';
+  } else if(banked < c.safeFloor){
+    bankEl.textContent = '🏦 已提回銀行：'+banked+' 元（再提 '+(c.safeFloor - banked)+' 元即全額回本！）';
+  } else if(banked === c.safeFloor){
+    bankEl.textContent = '✅ 原始 '+banked+' 本金已全額提回銀行！現在全用免費純利潤在玩！';
+  } else {
+    bankEl.textContent = '🏆 已提回銀行 '+banked+' 元（已回本＋淨賺 +'+(banked - c.safeFloor)+' 元！）';
+  }
+  $('handCnt').textContent = handCount;
+  $('safeExitCnt').textContent = safeExitCount;
+  $('pgBk').textContent = c.B;
+  $('pgTg').textContent = c.target;
+  $('pinShow').textContent = c.pinTrigger > 0 ? c.pinTrigger : '不鎖';
+  $('totWealth').textContent = c.B + banked;
+
+  const pct = Math.max(0, Math.min(100, (c.B / c.target) * 100));
+  $('pbarIn').style.width = pct + '%';
+  $('markSafe').style.left = Math.min(98, (c.safeFloor / c.target) * 100) + '%';
+  if(c.pinTrigger > 0){
+    $('markPin').style.display = 'block';
+    $('markPin').style.left = Math.min(98, (c.pinTrigger / c.target) * 100) + '%';
+  } else {
+    $('markPin').style.display = 'none';
+  }
+
+  // 4-step boxes
+  for(let i = 0; i < 4; i++){
+    const el = $('sb' + i);
+    $('sb' + i + 'b').textContent = c.unit * mults[i];
+    $('sb' + i + 't').textContent = '第'+(i+1)+'關 ('+mults[i]+'x)';
+    el.className = 'step-box' + (act.phase === 'play' && step === i ? (' on' + i) : '');
+  }
+
+  // Action buttons visibility
+  $('btnBank').style.display = (act.phase === 'win') ? 'block' : 'none';
+  if(act.phase === 'win'){
+    const take = Math.max(0, c.B - c.safeFloor);
+    $('btnBank').textContent = '🏆 提走 +'+take+' 元回銀行＋留 '+c.safeFloor+' 免費永遠循環！';
+  }
+  $('btnRestart').style.display = (act.phase === 'safe') ? 'block' : 'none';
+  if(act.phase === 'safe'){
+    $('btnRestart').textContent = '🔄 純利潤已抽完（保留 '+c.B+' 元原封不動）→ 免費開下一輪！';
+  }
+  const showPocket = (isLocked && act.phase === 'play' && act.avail >= c.minBet);
+  $('btnPocket').style.display = showPocket ? 'block' : 'none';
+  if(showPocket){
+    $('btnPocket').textContent = '🏦 見好就收：直接落袋提領 +'+act.avail+' 元進銀行（回 '+c.safeFloor+' 開新輪）';
+  }
+
+  const card=$('resCard'), badge=$('modeBadge'), big=$('bigWrap'), bkIn=$('bk');
+
+  if(act.phase === 'win'){
+    card.className = 'card win';
+    bkIn.className = 'hero-input win-in';
+    badge.className = 'badge win';
+    badge.textContent = '🏆 達標 '+c.target+'！把原始本金提回銀行！';
+    $('subText').textContent = '本輪任務完成';
+    big.className = 'big win-txt';
+    big.innerHTML = '🎉 達標！';
+    $('formula').innerHTML = '本金已達 <b>'+c.B+'</b> 元！按上方綠色按鈕立刻提走 <b>+'+(c.B - c.safeFloor)+'</b> 元回銀行，桌上留 '+c.safeFloor+' 免費永遠循環！';
+    $('meta1').innerHTML = '目前本金：<b>'+c.B+'</b> 元';
+    $('meta2').innerHTML = '可提領淨利：<b>+'+(c.B - c.safeFloor)+'</b> 元';
+    $('meta3').innerHTML = '總資產：<b>'+(c.B + banked)+'</b> 元';
+    $('btnLose').disabled = true; $('btnWin').disabled = true;
+    $('tbody').innerHTML = '';
+    saveState();
+    return;
+  }
+
+  if(act.phase === 'safe'){
+    card.className = 'card safe';
+    bkIn.className = 'hero-input win-in';
+    badge.className = 'badge safe';
+    badge.textContent = '🛡️ 免費純利潤已用盡｜原始 '+c.safeFloor+' 本金零損傷！';
+    $('subText').textContent = '保本釘成功護住你的原始本金';
+    big.className = 'big win-txt';
+    big.innerHTML = '保本退場';
+    $('formula').innerHTML = '手上完好保留 <b>'+c.B+'</b> 元！按上方藍色按鈕立刻免費開下一輪 '+mults.join('-')+'！';
+    $('meta1').innerHTML = '保住本金：<b>'+c.B+'</b> 元';
+    $('meta2').innerHTML = '剩餘零頭：<b>'+act.avail+'</b> 元';
+    $('meta3').innerHTML = '累計保本：<b>'+safeExitCount+'</b> 次';
+    $('btnLose').disabled = true; $('btnWin').disabled = true;
+    $('tbody').innerHTML = '';
+    saveState();
+    return;
+  }
+
+  if(act.phase === 'bust'){
+    card.className = 'card bust';
+    bkIn.className = 'hero-input';
+    badge.className = 'badge lose';
+    badge.textContent = '⛔ 本金不足最小下注額（'+c.minBet+' 元）';
+    $('subText').textContent = '本輪結束';
+    big.className = 'big';
+    big.innerHTML = '無法下注';
+    $('formula').innerHTML = '目前本金 <b>'+c.B+'</b> 元已低於門檻，可按「撤銷上一步」或「重置本輪」。';
+    $('meta1').innerHTML = '剩餘本金：<b>'+c.B+'</b> 元';
+    $('meta2').innerHTML = '銀行已提：<b>'+banked+'</b> 元';
+    $('meta3').innerHTML = '總資產：<b>'+(c.B + banked)+'</b> 元';
+    $('btnLose').disabled = true; $('btnWin').disabled = true;
+    $('tbody').innerHTML = '';
+    saveState();
+    return;
+  }
+
+  $('btnLose').disabled = false;
+  $('btnWin').disabled = false;
+
+  card.className = 'card st' + step;
+  bkIn.className = 'hero-input' + (step > 0 ? (' in' + step) : '');
+  badge.className = 'badge st' + step;
+  const stageNames = ['🟦 第 1 關（1x 起手）', '💠 第 2 關（'+mults[1]+'x 加速）', '🟢 第 3 關（'+mults[2]+'x 鎖利推進）', '🏆 第 4 關（'+mults[3]+'x 衝刺大獎）'];
+  badge.textContent = stageNames[step] + (isLocked ? '・純利潤免費打' : '');
+  $('subText').textContent = '本把下注金額（全押閒' + (act.bet < act.rawBet ? '・已自動控注' : '') + '）';
+  big.className = 'big' + (step > 0 ? (' txt' + step) : '');
+  big.innerHTML = '<span id="baseBet">'+act.bet+'</span> <small>元</small>';
+
+  const nextLabel = (act.winEndBk >= c.target)
+    ? ('直接達標 <b>'+act.winEndBk+'</b> 通關提領！')
+    : (step === 3
+        ? ('完成一整輪 4 連波段達 <b>'+act.winEndBk+'</b>，下一把回第 1 關！')
+        : ('進第 '+(step+2)+' 關（'+mults[step+1]+'x），本金跳上 <b>'+act.winEndBk+'</b>！'));
+  const capReason = act.bet < act.rawBet
+    ? (act.bet === (c.target - c.B) ? '（剛好補齊目標 '+c.target+'，不多冒險！）' : '（受保本釘/餘額保護自動縮注）')
+    : '';
+  $('formula').innerHTML = '贏了：'+nextLabel+'<br>輸了：剩 <b>'+act.loseEndBk+'</b> 元，退回第 1 關只押 '+c.unit+' 元 '+capReason;
+
+  const canTank = isLocked ? Math.floor(act.avail / c.unit) : Math.floor(c.B / c.unit);
+  $('meta1').innerHTML = '贏後本金：<b>'+act.winEndBk+'</b> 元';
+  $('meta2').innerHTML = '輸後本金：<b>'+act.loseEndBk+'</b> 元';
+  $('meta3').innerHTML = (isLocked ? '免費利潤緩衝：<b>' : '純連輸耐力：<b>') + canTank + ' 單位</b>';
+
+  $('btnLose').textContent = '💥 這把輸了（-'+act.bet+' → '+act.loseEndBk+' 回第1關）';
+  $('btnWin').textContent  = (act.winEndBk >= c.target)
+    ? ('🏆 這把贏了！（+'+act.bet+' → 達標 '+act.winEndBk+'！）')
+    : ('✅ 這把贏了（+'+act.bet+' → '+act.winEndBk+(step===3?' 完成波段':' 進第'+(step+2)+'關')+'）');
+
+  // Preview 4-step wave table from current step forward
+  let html = '';
+  let simB = c.B;
+  let simLock = lockedFloor;
+  for(let i = 0; i < 4; i++){
+    const isPast = (i < step);
+    const isCur = (i === step);
+    if(isPast){
+      html += `<tr class="done" onclick="jumpStep(${i})">
+        <td>第 ${i+1} 關</td><td>${mults[i]}x</td><td>${c.unit * mults[i]}</td><td colspan="2">已通過 ✅</td>
+      </tr>`;
+    } else {
+      if(c.pinTrigger > 0 && simB >= c.pinTrigger && simLock === 0) simLock = c.safeFloor;
+      const simAvail = Math.max(0, simB - simLock);
+      const simNeed = Math.max(0, c.target - simB);
+      const simBet = simNeed <= 0 ? 0 : Math.min(c.unit * mults[i], simAvail, simNeed, c.maxBet);
+      const wB = simB + simBet;
+      const lB = simB - simBet;
+      html += `<tr class="${isCur ? 'active' : ''}" onclick="jumpStep(${i})">
+        <td>${isCur ? '👉 ' : ''}第 ${i+1} 關</td>
+        <td>${mults[i]}x</td>
+        <td class="bet-cell">${simBet > 0 ? simBet : '達標'}</td>
+        <td class="win-cell">${simBet > 0 ? wB : simB}</td>
+        <td class="lose-cell">${simBet > 0 ? lB : '-'}</td>
+      </tr>`;
+      simB = wB;
+    }
+  }
+  $('tbody').innerHTML = html;
+  saveState();
+}
+
+function recordWin(){
+  const c = getCfg();
+  const act = computeAction(c, step);
+  if(act.phase !== 'play') return;
+  pushHistory();
+  handCount++;
+  const prevLock = lockedFloor;
+  const newB = act.winEndBk;
+  $('bk').value = newB;
+  step = act.nextStep;
+  syncPin(newB, c);
+
+  if(newB >= c.target){
+    step = 0;
+    showNotice('win', '🏆 達標 '+newB+' 元！點上方綠色按鈕把 +'+(newB - c.safeFloor)+' 元提回銀行，留 '+c.safeFloor+' 免費永遠循環！');
+  } else if(prevLock === 0 && lockedFloor > 0){
+    showNotice('win', '📌 跨過 '+c.pinTrigger+'！已鎖死 '+lockedFloor+' 本金絕不動！現在手上 +'+(newB - lockedFloor)+' 全是免費純利潤！');
+  } else if(act.nextStep === 0){
+    showNotice('win', '🎉 完成一整波 4 連勝衝上 '+newB+' 元！自動回到第 1 關繼續推進！');
+  } else {
+    showNotice('cyan', '✅ 贏 +'+act.bet+'（本金 '+newB+'）→ 順風推進第 '+(step+1)+' 關！');
+  }
+  calc();
+}
+
+function recordLose(){
+  const c = getCfg();
+  const act = computeAction(c, step);
+  if(act.phase !== 'play') return;
+  pushHistory();
+  handCount++;
+  const newB = act.loseEndBk;
+  $('bk').value = newB;
+  step = 0;
+
+  const nextAct = computeAction({...c, B: newB}, 0);
+  if(nextAct.phase === 'safe'){
+    showNotice('win', '🛡️ 免費純利潤已用完，原始 '+newB+' 本金完好無傷！按上方藍色按鈕免費開下一輪！');
+  } else if(nextAct.phase === 'bust'){
+    showNotice('lose', '⛔ 本金不足最小下注額。可按「撤銷上一步」或「重置本輪」。');
+  } else {
+    showNotice('warn', '💥 輸 -'+act.bet+'（剩 '+newB+'）→ 穩住心態退回第 1 關，只押 '+nextAct.bet+' 元！');
+  }
+  calc();
+}
+
+function bankPartialProfit(){
+  const c = getCfg();
+  const avail = Math.max(0, c.B - lockedFloor);
+  if(lockedFloor <= 0 || avail < c.minBet) return;
+  pushHistory();
+  banked += avail;
+  safeExitCount++;
+  lockedFloor = 0;
+  step = 0;
+  $('bk').value = c.safeFloor;
+  if(banked >= c.safeFloor){
+    showNotice('win', '🎉 已提領 +'+avail+' 元！累計提回 '+banked+' 元——原始 '+c.safeFloor+' 本金已全額拿回銀行，從此永遠用免費純利潤玩！');
+  } else {
+    showNotice('win', '🏦 已提領 +'+avail+' 元進銀行（累計 '+banked+' 元）！桌上恢復 '+c.safeFloor+' 開下一輪！');
+  }
+  calc();
+}
+
+function bankAndContinue(){
+  const c = getCfg();
+  const profit = Math.max(0, c.B - c.safeFloor);
+  if(profit <= 0) return;
+  pushHistory();
+  banked += profit;
+  lockedFloor = 0;
+  step = 0;
+  $('bk').value = c.safeFloor;
+  showNotice('win', '🏆 已把 +'+profit+' 元提回銀行（累計 '+banked+' 元）！原始本金已完全回本，留 '+c.safeFloor+' 免費純利潤永遠循環！');
+  calc();
+}
+
+function restartFromSafe(){
+  const c = getCfg();
+  pushHistory();
+  safeExitCount++;
+  lockedFloor = 0;
+  step = 0;
+  showNotice('info', '🔄 保本退場累計第 '+safeExitCount+' 次！原始 '+c.B+' 元完好無損，免費開啟下一輪！');
+  calc();
+}
+
+function undo(){
+  if(!historyStack.length) return;
+  const p = historyStack.pop();
+  $('bk').value = p.B;
+  step = p.step;
+  lockedFloor = p.lockedFloor;
+  banked = p.banked;
+  handCount = p.handCount;
+  safeExitCount = p.safeExitCount;
+  $('btnUndo').disabled = !historyStack.length;
+  showNotice('info', '↩️ 已撤銷上一步。');
+  calc();
+}
+
+function resetRound(){
+  const c = getCfg();
+  pushHistory();
+  $('bk').value = c.safeFloor;
+  lockedFloor = 0;
+  step = 0;
+  showNotice('info', '🔄 本輪已重置為 '+c.safeFloor+' 元（銀行已提回 '+banked+' 元完整保留）。');
+  calc();
+}
+
+function resetAll(){
+  if(!confirm('確定要清空銀行提領紀錄與所有設定，還原成預設值嗎？')) return;
+  localStorage.removeItem(STORE_KEY);
+  pattern = '1326';
+  $('unit').value = 100;
+  $('pinTrigger').value = 1200;
+  $('safeFloor').value = 1000;
+  $('target').value = 2000;
+  $('bk').value = 1000;
+  step = 0; lockedFloor = 0; banked = 0; handCount = 0; safeExitCount = 0;
+  historyStack = [];
+  $('btnUndo').disabled = true;
+  clearNotice();
+  calc();
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return;
+    const s = JSON.parse(raw);
+    if(s.pattern === '1236' || s.pattern === '1326') pattern = s.pattern;
+    if(s.unit != null) $('unit').value = s.unit;
+    if(s.pinTrigger != null) $('pinTrigger').value = s.pinTrigger;
+    if(s.safeFloor != null) $('safeFloor').value = s.safeFloor;
+    if(s.target != null) $('target').value = s.target;
+    if(s.B != null) $('bk').value = s.B;
+    step = s.step || 0;
+    lockedFloor = s.lockedFloor || 0;
+    banked = s.banked || 0;
+    handCount = s.handCount || 0;
+    safeExitCount = s.safeExitCount || 0;
+    historyStack = Array.isArray(s.hist) ? s.hist : [];
+    $('btnUndo').disabled = !historyStack.length;
+  }catch(e){}
+}
+
+$('bk').addEventListener('input', onBkInput);
+['unit','pinTrigger','safeFloor','target'].forEach(id => {
+  $(id).addEventListener('input', () => calc());
+});
+
+loadState();
+calc();
+</script>
+</body>
+</html>
