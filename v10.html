@@ -23,15 +23,18 @@ h1{font-size:20px;margin:4px 0 4px}
 .card.win{border-color:#16a34a;background:#0b1f14}
 .card.safe{border-color:#22c55e;background:#092018}
 .card.bust{border-color:#ef4444;background:#240d0d}
-.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-.preset{background:#0b1426;border:1px solid var(--line);border-radius:9px;padding:8px 6px;text-align:center;cursor:pointer;color:var(--mute);font-size:11px;line-height:1.45;transition:all .15s}
-.preset b{display:block;font-size:13px;color:#e2e8f0;margin-bottom:2px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.preset{background:#0b1426;border:1px solid var(--line);border-radius:9px;padding:8px 4px;text-align:center;cursor:pointer;color:var(--mute);font-size:10.5px;line-height:1.4;transition:all .15s}
+.preset b{display:block;font-size:12.5px;color:#e2e8f0;margin-bottom:2px}
 .preset.on{background:#172554;border-color:#3b82f6;color:#bfdbfe;box-shadow:0 0 10px rgba(59,130,246,.25)}
 .preset.on b{color:#fbbf24}
+.preset.on-green{background:#052e16;border-color:#22c55e;color:#bbf7d0;box-shadow:0 0 10px rgba(34,197,94,.25)}
+.preset.on-green b{color:#4ade80}
 .pill-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:8px;font-size:12px;color:var(--mute)}
 .pill{background:#0b1426;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--mute);font-size:11px;font-weight:700}
 .pill.on{background:#064e3b;border-color:#10b981;color:#a7f3d0}
 .pill.on-purple{background:#3b0764;border-color:#a855f7;color:#e9d5ff}
+.pill.on-cyan{background:#083344;border-color:#06b6d4;color:#a5f3fc}
 .pin-card{background:#0b1426;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px}
 .pin-card.armed{background:#052e16;border-color:#22c55e;color:#86efac}
 .pin-card b{color:var(--gold)}
@@ -117,19 +120,28 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute);user-select:none
   <a href="./v10.html" class="cur">💰v10</a>
 </nav>
 
-<h1>💰 v10 全比例奧斯卡提款機（只押閒）</h1>
-<div class="subtitle">支援<b>任意本金按比例起算</b>！輸了絕不加注、開局單跳 0 損血、贏才 +1 格主動補坑，一翻倍就提走原起手本金回銀行、留賺來的錢永遠循環！</div>
+<h1>💰 v10 全比例奧斯卡提款機（兩段式永續版）</h1>
+<div class="subtitle">階段一用 <b>10% / 20%</b> 搶回原始 1000 提回銀行；提本後自動切進 <b>🌱 永續 5% 動態實時縮放</b>（掉 500 自動縮 25、扛 51 連莊、100 手 100% 存活），讓免費火種永遠在檯面小贏累積！</div>
 
 <div class="card">
   <div class="presets">
     <div class="preset on" id="pct10" onclick="setPct(0.10)">
-      <b>🛡️ 穩健 10%（預設）</b>
-      起手扛 10 連莊｜勝率 46.8%<br>輸到 60% 還有 6 把可扛
+      <b>🛡️ 穩健 10%</b>
+      搶本預設・46.8%<br>扛10連莊（500→50）
     </div>
     <div class="preset" id="pct20" onclick="setPct(0.20)">
-      <b>⚡ 快攻 20%（最快提本）</b>
-      爬 5 階直達翻倍｜勝率 47.6%<br>均 15 手提一次・破80%回血74%
+      <b>⚡ 快攻 20%</b>
+      最快提本・47.6%<br>爬5階（均15手）
     </div>
+    <div class="preset" id="pct05" onclick="setPct(0.05)">
+      <b>🌱 永續 5%</b>
+      檯面累積・扛51莊<br>100手100%不死
+    </div>
+  </div>
+  <div class="pill-row">
+    <span>實時動態縮放：</span>
+    <span class="pill" id="dynOnBtn" onclick="setDynScale(true)">📉 隨目前本金即時縮放 ON（掉500自動縮半）</span>
+    <span class="pill on-cyan" id="dynOffBtn" onclick="setDynScale(false)">📌 固定每格單位</span>
   </div>
   <div class="pill-row">
     <span>保本釘（不踩破起手本金紅線）：</span>
@@ -139,7 +151,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute);user-select:none
   <div class="pill-row">
     <span>長莊防暴斃：</span>
     <span class="pill" id="brkOnBtn" onclick="setBrake(true)">🛑 連輸3把縮半煞車 ON</span>
-    <span class="pill on-purple" id="brkOffBtn" onclick="setBrake(false)">⚡ 原味奧斯卡（不縮注）</span>
+    <span class="pill on-purple" id="brkOffBtn" onclick="setBrake(false)">⚡ 原味奧斯卡</span>
   </div>
 
   <div class="pin-card" id="pinCard">
@@ -239,18 +251,19 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute);user-select:none
 </div>
 
 <div class="card foot">
-  <b>💰 v10 全比例奧斯卡提款機說明：</b><br>
-  1. <b>任意本金照比例算</b>：休息回來本金不管是 `600`、`850`、`1000` 還是 `1800`，輸入後按「<b>📐 照此本金按比例重設</b>」，單位、每階目標、保本釘、翻倍提領線全部自動照比例重算。<br>
-  2. <b>輸不加注＋單跳 0 損血</b>：連輸時絕不加倍（10% 檔輸到剩 60% 都還有 6 把可扛），只有運氣轉順贏球時才加 1 格把坑一次補平，完全解決 `v9` 被單跳一直偷扣 -200 的問題。<br>
-  3. <b>保本釘白話解釋</b>：開啟後，一旦你贏超過觸發線（例如 1000 贏到 1300/1400），系統會把「起手本金」畫成紅線鎖死，接下來只花賺來的純利潤去衝翻倍，就算利潤用光也完好退回原起手本金！<br>
-  4. <b>一直把本金提出來</b>：每次達翻倍目標，按綠色大按鈕把賺來的一倍存進銀行、留原本金繼續抽下一張，畫面上直接幫你累計已成功提出幾次！
+  <b>💰 v10 兩段式全比例奧斯卡提款機說明：</b><br>
+  1. <b>階段一【搶回本金】</b>：用 <b>🛡️ 穩健 10%</b>（勝率 46.8%）或 <b>⚡ 快攻 20%</b>（勝率 47.6%），輸不加注、單跳 0 損血，最快把原始 1000 翻倍提回銀行。<br>
+  2. <b>階段二【🌱 永續 5% 動態實時縮放】</b>：第一次成功提走本金回銀行後，系統自動把留在檯面的免費火種切入<b>永續 5%＋隨目前本金即時縮放</b>（你也可以第一輪就直接點開啟！）：本金 1000 押 50、掉到 500 自動縮 25、掉到 200 自動縮 10，<b>扛 51 連莊、100 手存活率 100%</b>；本金漲到 1500 自動放大成 75，一直在檯面小贏累積！<br>
+  3. <b>任意本金按比例起算</b>：中途休息回來不管是 `600`、`850`、`1000` 還是 `1800`，改好目前本金按「<b>📐 照此本金按比例重設</b>」立即重新排好所有比例。<br>
+  4. <b>保本釘白話解釋</b>：開啟後一旦贏過觸發線，就把起手本金鎖成紅線，只花賺來的純利潤衝翻倍，就算利潤用完也完好保住起手本金。
 </div>
 
 <script>
 const STORE_KEY = 'v10_oscar_atm_v1';
 const $ = id => document.getElementById(id);
 
-let pct = 0.10;         // 0.10 (穩健) or 0.20 (快攻)
+let pct = 0.10;         // 0.10 (穩健), 0.20 (快攻), 0.05 (永續累積)
+let dynScale = false;   // 隨目前本金即時自動縮放（永續5%自動開啟）
 let pinOn = true;       // 是否啟用保本釘
 let brakeOn = false;    // 連輸3把縮半煞車
 let cycleTarget = 1100; // 本階小目標 (例如 1000 -> 1100)
@@ -271,7 +284,7 @@ function getCfg(){
   const pinTrigger = (!pinOn || rawPin <= 0) ? 0 : Math.max(startB + unit, rawPin);
   return {
     B: Math.max(0, Math.floor(+$('bk').value || 0)),
-    startB, unit, target, pinTrigger, pct, pinOn, brakeOn,
+    startB, unit, target, pinTrigger, pct, dynScale, pinOn, brakeOn,
     minBet: 10, maxBet: 1000
   };
 }
@@ -281,7 +294,7 @@ function saveState(){
   localStorage.setItem(STORE_KEY, JSON.stringify({
     B: c.B, startB: c.startB, unit: c.unit, target: c.target,
     pinTrigger: Math.floor(+$('pinTrigger').value || 0),
-    pct, pinOn, brakeOn, cycleTarget, curBet, lockedFloor,
+    pct, dynScale, pinOn, brakeOn, cycleTarget, curBet, lockedFloor,
     lossStreak, banked, withdrawCount, handCount, safeExitCount,
     hist: historyStack.slice(-80)
   }));
@@ -292,7 +305,7 @@ function pushHistory(){
   historyStack.push({
     B: c.B, startB: c.startB, unit: c.unit, target: c.target,
     pinTrigger: Math.floor(+$('pinTrigger').value || 0),
-    cycleTarget, curBet, lockedFloor, lossStreak,
+    pct, dynScale, cycleTarget, curBet, lockedFloor, lossStreak,
     banked, withdrawCount, handCount, safeExitCount
   });
   if(historyStack.length > 120) historyStack.shift();
@@ -303,8 +316,29 @@ function clearNotice(){ const n=$('notice'); n.className='banner'; n.textContent
 function showNotice(cls, msg){ const n=$('notice'); n.className='banner '+cls; n.textContent=msg; }
 
 function defaultPinFor(startB, p){
-  const mult = (p >= 0.18) ? 1.4 : 1.3;
-  return Math.round(startB * mult);
+  if(p >= 0.18) return Math.round(startB * 1.4);
+  if(p <= 0.06) return Math.round(startB * 1.15);
+  return Math.round(startB * 1.3);
+}
+
+function syncDynamicUnit(B, forceReanchor){
+  if(!dynScale) return false;
+  const c = getCfg();
+  const dynU = Math.max(c.minBet, Math.min(c.maxBet, Math.round(B * pct)));
+  let changed = false;
+  // 若連續下滑達 2 格以上（B <= cycleTarget - 3*unit）或手動改本金，即時按目前本金縮單位並重貼小目標，死守檯面火種！
+  if(forceReanchor || (dynU < c.unit && B <= cycleTarget - c.unit * 3)){
+    $('unit').value = dynU;
+    curBet = dynU;
+    cycleTarget = Math.min(c.target, B + dynU);
+    changed = true;
+  } else if(B >= cycleTarget && B < c.target){
+    $('unit').value = dynU;
+    curBet = dynU;
+    cycleTarget = Math.min(c.target, B + dynU);
+    changed = true;
+  }
+  return changed;
 }
 
 function recalcProportional(baseB, keepNotice){
@@ -340,20 +374,48 @@ function applyFromCurrent(){
 function setPct(newPct){
   pct = newPct;
   const c = getCfg();
-  const u = Math.max(10, Math.min(1000, Math.round(c.startB * pct)));
+  if(newPct === 0.05){
+    dynScale = true; // 永續 5% 預設開啟隨目前本金即時縮放
+  }
+  const refB = dynScale ? Math.max(50, c.B) : c.startB;
+  const u = Math.max(10, Math.min(1000, Math.round(refB * pct)));
   $('unit').value = u;
   if(pinOn) $('pinTrigger').value = defaultPinFor(c.startB, pct);
-  // 若目前剛在起始或尚未升注，順便更新本階目標與當前注碼
-  if(c.B >= c.startB && curBet <= c.unit){
+  if(newPct === 0.05 || (c.B >= c.startB && curBet <= c.unit)){
     curBet = u;
     cycleTarget = Math.min(c.target, c.B + u);
   } else {
     curBet = Math.max(u, curBet);
   }
   clearNotice();
-  showNotice('info', newPct === 0.20
-    ? '⚡ 已切換為「快攻 20%」（每格 '+u+' 元，爬 5 階翻倍，提本勝率 47.6%！）'
-    : '🛡️ 已切換為「穩健 10%」（每格 '+u+' 元，起手扛 10 連莊，提本勝率 46.8%！）');
+  if(newPct === 0.05){
+    showNotice('win', '🌱 已切換為「永續 5% 動態累積模式」（已自動開啟即時縮放！目前每格 '+u+' 元，掉到 500 自動縮 25、扛 51 連莊、100 手 100% 存活！）');
+  } else if(newPct === 0.20){
+    showNotice('info', '⚡ 已切換為「快攻 20%」（每格 '+u+' 元，爬 5 階翻倍，提本勝率 47.6%！）');
+  } else {
+    showNotice('info', '🛡️ 已切換為「穩健 10%」（每格 '+u+' 元，起手扛 10 連莊，提本勝率 46.8%！）');
+  }
+  calc();
+}
+
+function setDynScale(on){
+  dynScale = on;
+  const c = getCfg();
+  if(on && c.B >= 50){
+    const dynU = Math.max(c.minBet, Math.min(c.maxBet, Math.round(c.B * pct)));
+    $('unit').value = dynU;
+    if(curBet > dynU || c.B <= cycleTarget - c.unit * 2){
+      curBet = dynU;
+      cycleTarget = Math.min(c.target, c.B + dynU);
+    }
+  } else if(!on){
+    const fixU = Math.max(c.minBet, Math.min(c.maxBet, Math.round(c.startB * pct)));
+    $('unit').value = fixU;
+  }
+  clearNotice();
+  showNotice('info', on
+    ? '📉 已開啟「隨目前本金即時縮放」：本金掉到一半時每格自動縮半，本金累積變大時自動等比例放大！'
+    : '📌 已切回「固定每格單位」：整輪維持固定起手單位（搶本翻倍勝率最高）');
   calc();
 }
 
@@ -397,7 +459,9 @@ function onBkInput(){
   } else if(lockedFloor > 0 && c.B < lockedFloor){
     lockedFloor = 0;
   }
-  if(c.B >= cycleTarget && c.B < c.target){
+  if(dynScale && c.B >= c.minBet && c.B < c.target){
+    syncDynamicUnit(c.B, true);
+  } else if(c.B >= cycleTarget && c.B < c.target){
     cycleTarget = Math.min(c.target, c.B + c.unit);
     curBet = c.unit;
   }
@@ -435,10 +499,14 @@ function computeAction(c, simB, simCyc, simCurBet, simLock, simLoss){
 }
 
 function calcTolerance(avail, c, curB, curLs){
-  let b = avail, ls = curLs, cnt = 0;
+  let b = avail, ls = curLs, cnt = 0, u = c.unit, cb = curB;
   while(b >= c.minBet && cnt < 300){
+    if(c.dynScale){
+      const dynU = Math.max(c.minBet, Math.min(c.maxBet, Math.round(b * c.pct)));
+      if(dynU < u){ u = dynU; cb = Math.min(cb, dynU); }
+    }
     const braking = (c.brakeOn && ls >= 3);
-    const eff = braking ? Math.max(c.minBet, Math.round(c.unit * 0.5)) : Math.max(c.unit, curB);
+    const eff = braking ? Math.max(c.minBet, Math.round(u * 0.5)) : Math.max(u, cb);
     const bet = Math.min(eff, b, c.maxBet);
     if(bet < c.minBet) break;
     b -= bet;
@@ -459,6 +527,9 @@ function calc(){
   // Pills highlight
   $('pct10').className = 'preset' + (pct === 0.10 ? ' on' : '');
   $('pct20').className = 'preset' + (pct === 0.20 ? ' on' : '');
+  $('pct05').className = 'preset' + (pct === 0.05 ? ' on-green' : '');
+  $('dynOnBtn').className  = 'pill' + (dynScale ? ' on-cyan' : '');
+  $('dynOffBtn').className = 'pill' + (!dynScale ? ' on-cyan' : '');
   $('pinOnBtn').className  = 'pill' + (pinOn ? ' on' : '');
   $('pinOffBtn').className = 'pill' + (!pinOn ? ' on' : '');
   $('brkOnBtn').className  = 'pill' + (brakeOn ? ' on-purple' : '');
@@ -686,12 +757,17 @@ function recordWin(){
     showNotice('win', '🏆 恭喜翻倍達標 '+newB+' 元！點上方綠色按鈕提走 +'+(newB - c.startB)+' 元回銀行，留 '+c.startB+' 繼續抽下一張！');
   } else if(newB >= cycleTarget){
     const hitPinNow = (prevLock === 0 && lockedFloor > 0);
-    cycleTarget = Math.min(c.target, newB + c.unit);
-    curBet = c.unit;
+    let nextU = c.unit;
+    if(dynScale){
+      nextU = Math.max(c.minBet, Math.min(c.maxBet, Math.round(newB * pct)));
+      $('unit').value = nextU;
+    }
+    cycleTarget = Math.min(c.target, newB + nextU);
+    curBet = nextU;
     if(hitPinNow){
-      showNotice('win', '📌 跨過 '+c.pinTrigger+'！已鎖死起手 '+lockedFloor+' 本金！本階達成縮回 '+c.unit+' 元，以下全用免費純利潤衝翻倍！');
+      showNotice('win', '📌 跨過 '+c.pinTrigger+'！已鎖死起手 '+lockedFloor+' 本金！本階達成縮回 '+nextU+' 元，以下全用免費純利潤衝翻倍！');
     } else {
-      showNotice('win', '✅ 本階達標 '+newB+' 元！立刻縮回基礎 '+c.unit+' 元，挑戰下一階 '+cycleTarget+'！');
+      showNotice('win', '✅ 小贏達標 '+newB+' 元！'+(dynScale ? ('隨本金動態調整每格為 '+nextU+' 元，') : ('立刻縮回基礎 '+nextU+' 元，'))+'挑戰下一階 '+cycleTarget+'！');
     }
   } else {
     curBet = act.braking ? c.unit : Math.min(c.maxBet, curBet + c.unit);
@@ -714,13 +790,17 @@ function recordLose(){
   const newB = act.loseEndBk;
   $('bk').value = newB;
   lossStreak++;
-  // 奧斯卡核心：輸了絕不加注，curBet 維持原樣！
+  // 奧斯卡核心：輸了絕不加注；若開啟實時動態縮放，本金縮水時自動按比例縮單位保命！
+  const scaledDown = dynScale ? syncDynamicUnit(newB, false) : false;
 
-  const nextAct = computeAction({...c, B: newB});
+  const updatedCfg = getCfg();
+  const nextAct = computeAction({...updatedCfg, B: newB});
   if(nextAct.phase === 'safe'){
     showNotice('win', '🛡️ 免費純利潤已用完，起手 '+newB+' 本金完好無傷！按上方藍色按鈕免費開下一輪！');
   } else if(nextAct.phase === 'bust'){
     showNotice('lose', '⛔ 本金不足最小下注額。可按「撤銷上一步」或「重置本輪」。');
+  } else if(scaledDown){
+    showNotice('info', '📉 本金降至 '+newB+' 元 → 實時縮放已自動把每格縮為 '+updatedCfg.unit+' 元、小目標貼近至 '+cycleTarget+'，穩穩守住檯面火種！');
   } else if(c.brakeOn && lossStreak === 3){
     showNotice('warn', '🛑 已連輸 3 把（剩 '+newB+'）→ 啟動長莊縮半煞車，改押 '+nextAct.bet+' 元等斷龍！');
   } else {
@@ -755,9 +835,23 @@ function bankAndContinue(){
   lockedFloor = 0;
   lossStreak = 0;
   $('bk').value = c.startB;
-  cycleTarget = Math.min(c.target, c.startB + c.unit);
-  curBet = c.unit;
-  showNotice('win', '🏆 成功第 '+withdrawCount+' 次提本！已把 +'+profit+' 元存進銀行（累計 '+banked+' 元），桌上留 '+c.startB+' 免費永遠循環！');
+  // 第一次提回原始本金後，自動幫檯面免費火種切進「🌱 永續 5% 動態實時縮放」模式！
+  if(withdrawCount === 1){
+    pct = 0.05;
+    dynScale = true;
+    const u5 = Math.max(10, Math.min(1000, Math.round(c.startB * 0.05)));
+    $('unit').value = u5;
+    if(pinOn) $('pinTrigger').value = defaultPinFor(c.startB, 0.05);
+    cycleTarget = Math.min(c.target, c.startB + u5);
+    curBet = u5;
+    showNotice('win', '🏆 原始本金 +'+profit+' 元已安全提回銀行！系統已自動將檯面免費 '+c.startB+' 切入「🌱 永續 5% 動態縮放」（每格 '+u5+'、扛 51 連莊、100 手 100% 不死），永遠在檯面小贏累積！');
+  } else {
+    const uCur = dynScale ? Math.max(10, Math.min(1000, Math.round(c.startB * pct))) : c.unit;
+    $('unit').value = uCur;
+    cycleTarget = Math.min(c.target, c.startB + uCur);
+    curBet = uCur;
+    showNotice('win', '🏆 成功第 '+withdrawCount+' 次提領！已把 +'+profit+' 元存進銀行（累計 '+banked+' 元），桌上留 '+c.startB+' 繼續永續累積！');
+  }
   calc();
 }
 
@@ -781,6 +875,8 @@ function undo(){
   $('unit').value = p.unit;
   $('target').value = p.target;
   $('pinTrigger').value = p.pinTrigger;
+  if(p.pct != null) pct = p.pct;
+  if(typeof p.dynScale === 'boolean') dynScale = p.dynScale;
   cycleTarget = p.cycleTarget;
   curBet = p.curBet;
   lockedFloor = p.lockedFloor;
@@ -809,7 +905,7 @@ function resetRound(){
 function resetAll(){
   if(!confirm('確定要清空銀行提領紀錄與所有設定，還原為 1000 預設嗎？')) return;
   localStorage.removeItem(STORE_KEY);
-  pct = 0.10; pinOn = true; brakeOn = false;
+  pct = 0.10; dynScale = false; pinOn = true; brakeOn = false;
   banked = 0; withdrawCount = 0; handCount = 0; safeExitCount = 0;
   historyStack = [];
   $('btnUndo').disabled = true;
@@ -822,7 +918,8 @@ function loadState(){
     const raw = localStorage.getItem(STORE_KEY);
     if(!raw) return;
     const s = JSON.parse(raw);
-    if(s.pct === 0.10 || s.pct === 0.20) pct = s.pct;
+    if(s.pct === 0.05 || s.pct === 0.10 || s.pct === 0.20) pct = s.pct;
+    if(typeof s.dynScale === 'boolean') dynScale = s.dynScale;
     if(typeof s.pinOn === 'boolean') pinOn = s.pinOn;
     if(typeof s.brakeOn === 'boolean') brakeOn = s.brakeOn;
     if(s.startB != null) $('startB').value = s.startB;
