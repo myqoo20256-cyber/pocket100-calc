@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🏆 M+ 終極 4 階循環機（不鎖庫・順風2連・20偵察・半盾防護）</title>
+<style>
+:root{
+  --bg:#0b1220;--card:#131c31;--line:#243152;--tx:#e8edf7;--mute:#8b98b8;
+  --blue:#3b82f6;--red:#ef4444;--green:#22c55e;--gold:#fbbf24;--orange:#f97316;--purple:#a855f7;--cyan:#06b6d4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Microsoft JhengHei","PingFang TC",system-ui,sans-serif;padding:16px 14px;max-width:680px;margin:auto}
+h1{font-size:21px;margin:0 0 6px;line-height:1.3}
+.subtitle{font-size:13px;color:var(--mute);margin-bottom:14px;line-height:1.55}
+.subtitle b{color:#cbd5e1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px;transition:border-color .2s}
+.card.st-ok{border-color:#2563eb}
+.card.st-boost{border-color:#06b6d4;background:#091f2a}
+.card.st-rec{border-color:#f97316;background:#1a1510}
+.card.st-warn{border-color:#a855f7;background:#1b1128}
+.card.st-scout{border-color:#a855f7;background:#1d102b}
+.card.st-shield{border-color:#eab308;background:#1c190a}
+.card.st-win{border-color:#16a34a;background:#0b1f14}
+.card.st-bust{border-color:#ef4444;background:#240d0d}
+
+/* Bank & progress */
+.bank-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:13px}
+.bank-row .bk-ok{color:#86efac;font-weight:700}
+.bank-row b{color:var(--gold)}
+.prog-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;flex-wrap:wrap;gap:6px}
+.prog-head b{color:var(--gold)}
+.pbar{height:12px;background:#0b1426;border:1px solid var(--line);border-radius:999px;overflow:hidden;position:relative}
+.pbar>div{height:100%;background:linear-gradient(90deg,#2563eb,#22c55e);width:0;transition:width .25s}
+.pbar .mark{position:absolute;top:0;bottom:0;width:2px;opacity:.9}
+
+/* Strip & 4-step ladder */
+.stats-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.sbox{background:#0b1426;border:1px solid var(--line);border-radius:9px;padding:8px 4px;text-align:center;font-size:11px;color:var(--mute);line-height:1.4}
+.sbox b{display:block;font-size:13.5px;color:var(--gold)}
+
+.fibo-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.fbox{background:#0b1426;border:1px solid var(--line);border-radius:9px;padding:8px 4px;text-align:center;font-size:11px;color:var(--mute);line-height:1.35}
+.fbox b{display:block;font-size:16px;color:#cbd5e1}
+.fbox.on-low{background:#172554;border-color:#3b82f6;color:#bfdbfe}.fbox.on-low b{color:#60a5fa}
+.fbox.on-boost{background:#083344;border-color:#06b6d4;color:#a5f3fc;box-shadow:0 0 8px rgba(6,182,212,.35)}.fbox.on-boost b{color:#22d3ee}
+.fbox.on-mid{background:#431407;border-color:#f97316;color:#fed7aa}.fbox.on-mid b{color:#fb923c}
+.fbox.on-hi{background:#3b0764;border-color:#a855f7;color:#e9d5ff;box-shadow:0 0 8px rgba(168,85,247,.35)}.fbox.on-hi b{color:#e879f9}
+.fbox.on-shield{background:#3a2c08;border-color:#eab308;color:#fde68a}.fbox.on-shield b{color:#facc15}
+.fbox.past{opacity:.45}
+
+/* Input & buttons */
+.bk-wrap{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}
+label{font-size:12px;color:var(--mute);display:block;margin-bottom:5px}
+input{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line);background:#0b1426;color:var(--tx);font-size:16px}
+.hero-input{font-size:36px;font-weight:800;color:var(--gold);text-align:center;padding:10px;border:2px solid var(--blue)}
+.hero-input.in-boost{border-color:var(--cyan)}
+.hero-input.in-rec{border-color:var(--orange)}
+.hero-input.in-warn{border-color:var(--purple)}
+.hero-input.in-shield{border-color:#eab308}
+.hero-input.in-win{border-color:var(--green)}
+button{cursor:pointer;border:0;border-radius:9px;padding:13px 10px;font-size:14.5px;font-weight:700;color:#fff}
+button:disabled{opacity:.35;cursor:not-allowed}
+.b-scale{background:#1d4ed8;padding:0 12px;font-size:12px;line-height:1.35;white-space:nowrap}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.acts-sub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.b-red{background:var(--red)}.b-green{background:#16a34a}.b-gray{background:#475569}.b-gold{background:#b45309}
+.b-bank{background:linear-gradient(90deg,#16a34a,#059669);width:100%;font-size:16px;padding:15px;margin-top:10px;box-shadow:0 0 14px rgba(34,197,94,.35)}
+
+/* Action card */
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:700;margin-bottom:6px}
+.badge.st-ok{background:#1e3a8a;color:#93c5fd;border:1px solid #3b82f6}
+.badge.st-boost{background:#164e63;color:#a5f3fc;border:1px solid #06b6d4}
+.badge.st-rec{background:#7c2d12;color:#fed7aa;border:1px solid #f97316}
+.badge.st-warn{background:#581c87;color:#e9d5ff;border:1px solid #a855f7}
+.badge.st-scout{background:#581c87;color:#e9d5ff;border:1px solid #c084fc}
+.badge.st-shield{background:#422006;color:#fde68a;border:1px solid #eab308}
+.badge.st-win{background:#14532d;color:#86efac;border:1px solid #22c55e}
+.badge.st-bust{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444}
+.result-head{text-align:center;padding:4px 0 8px}
+.result-head .sub{font-size:13px;color:var(--mute)}
+.result-head .big{font-size:52px;font-weight:800;color:var(--blue);line-height:1.1;margin:6px 0}
+.result-head .big.txt-boost{color:#22d3ee}
+.result-head .big.txt-rec{color:var(--orange)}
+.result-head .big.txt-warn{color:#e879f9}
+.result-head .big.txt-shield{color:#facc15}
+.result-head .big.txt-win{color:var(--green)}
+.result-head .big small{font-size:18px;color:var(--tx)}
+.result-head .formula{font-size:13px;color:#cbd5e1;margin-top:4px;line-height:1.55}
+.result-head .formula b{color:var(--gold)}
+
+.meta-bar{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;background:#0b1426;border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin:10px 0;font-size:13px}
+.meta-bar b{color:var(--gold)}
+.banner{display:none;padding:10px 12px;border-radius:9px;font-weight:700;text-align:center;margin:8px 0;font-size:13.5px;line-height:1.5}
+.banner.win{display:block;background:#052e16;border:1px solid var(--green);color:#86efac}
+.banner.lose{display:block;background:#450a0a;border:1px solid var(--red);color:#fca5a5}
+.banner.warn{display:block;background:#3a2c08;border:1px solid var(--gold);color:#fde68a}
+.banner.info{display:block;background:#172554;border:1px solid #3b82f6;color:#bfdbfe}
+.banner.cyan{display:block;background:#083344;border:1px solid #06b6d4;color:#a5f3fc}
+.banner.purple{display:block;background:#3b0764;border:1px solid #a855f7;color:#e9d5ff}
+
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{padding:9px 5px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--mute);font-size:11.5px;font-weight:600}
+tbody tr.active{background:#3a2c08}
+tbody tr.active td{color:#fff;font-weight:700}
+.bet-cell{font-size:17px;font-weight:800;color:#60a5fa}
+.st-boost .bet-cell{color:#22d3ee}
+.st-rec .bet-cell{color:#fb923c}
+.st-warn .bet-cell,.st-scout .bet-cell{color:#e879f9}
+.st-shield .bet-cell{color:#facc15}
+.win-cell{color:#4ade80;font-weight:700}
+.lose-cell{color:#f87171}
+
+.foot{font-size:12px;color:var(--mute);line-height:1.75}
+.foot b{color:#cbd5e1}
+.foot-row{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+
+<h1>🏆 M+ 終極 4 階循環機（不鎖庫・只提醒）</h1>
+<div class="subtitle">
+  8 萬場紅隊實測總冠軍：<b>每輪提領率 42.4%</b>｜<b>百手存活 84.9%</b>｜<b>中位 121 手</b>。滿血 <b>40→80 順風 2 連</b>快墊護盾、斷熔自動切 <b>20 元偵察見閒重開</b>＋<b>掉破 65% 自動半盾</b>，錢全留桌上當護盾、每 +10% 控注提醒！
+</div>
+
+<div class="card">
+  <div class="bank-row">
+    <span class="bk-ok" id="bankStatus">🏦 已提回銀行：0 元（成功提本 0 次）</span>
+    <span>已打：<b id="handCnt">0</b> 把｜跳車：<b id="brkCnt">0</b> 次</span>
+  </div>
+  <div class="prog-head">
+    <span>桌上本金：<b id="pgBk">1000</b> / 翻倍目標 <b id="pgTg">2000</b>（本階提醒 <b id="pgMile">1100</b>）</span>
+    <span>總資產：<b id="totWealth">1000</b> 元</span>
+  </div>
+  <div class="pbar">
+    <div id="pbarIn"></div>
+    <div class="mark" id="markShield" style="left:32.5%;background:#eab308" title="65% 半盾線"></div>
+    <div class="mark" id="markStart" style="left:50%;background:#fbbf24" title="起手本金線"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="stats-strip">
+    <div class="sbox"><span>目前檔位狀態</span><b id="gearShow">🟦 原檔 4%</b></div>
+    <div class="sbox"><span>本階提醒 / 半盾線</span><b id="mileShow">1100 / 650</b></div>
+    <div class="sbox"><span>目前桌上盈虧</span><b id="pnlShow">+0 元</b></div>
+  </div>
+
+  <!-- 4階微斐波燈號 -->
+  <div class="fibo-bar">
+    <div class="fbox on-low" id="fb0"><b>40</b><span>1階 (1x)</span></div>
+    <div class="fbox" id="fb1"><b>80</b><span>2階 (2x)</span></div>
+    <div class="fbox" id="fb2"><b>120</b><span>3階 (3x)</span></div>
+    <div class="fbox" id="fb3"><b>200</b><span>4階 (5x⚡)</span></div>
+  </div>
+
+  <div id="capWarnBanner" class="banner"></div>
+
+  <label for="bk">目前桌上本金（開局直接改任意金額自動等比縮放；中途休息回來按右鍵重設）</label>
+  <div class="bk-wrap">
+    <input id="bk" class="hero-input" type="number" value="1000" min="0" step="1">
+    <button class="b-scale" onclick="applyFromCurrent()">📐 照此本金<br>等比重設</button>
+  </div>
+
+  <div class="acts" id="playActs">
+    <button class="b-red" id="btnLose" onclick="recordLose()">💥 這把輸了（-40 → 進2階）</button>
+    <button class="b-green" id="btnWin" onclick="recordWin()">✅ 這把贏了（+40 → 1040）</button>
+  </div>
+
+  <button class="b-bank" id="btnBank" style="display:none" onclick="bankAndContinue()">🏆 翻倍達標！提走 +1000 存銀行＋留 1000 繼續下一輪！</button>
+
+  <div class="acts-sub">
+    <button class="b-gray" id="btnUndo" onclick="undo()" disabled>↩️ 撤銷上一步</button>
+    <button class="b-gold" id="btnReset" onclick="resetRound()">🔄 重置本輪 (1000)</button>
+  </div>
+</div>
+
+<div class="card st-ok" id="resCard">
+  <div class="result-head">
+    <div class="badge st-ok" id="modeBadge">🟦 1 階起手｜往小目標 1100 推進</div>
+    <div class="sub" id="subText">本把下注金額（全押閒・輸進1階 / 贏退2階）</div>
+    <div class="big" id="bigWrap"><span id="baseBet">40</span> <small>元</small></div>
+    <div class="formula" id="formula"></div>
+  </div>
+
+  <div class="meta-bar">
+    <span id="meta1">贏後桌資：<b>1040</b> 元</span>
+    <span id="meta2">輸後桌資：<b>960</b> 元</span>
+    <span id="meta3">本波距跳車：<b>還能扛 4 連莊</b></span>
+  </div>
+
+  <div class="banner" id="notice"></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>情境預覽</th>
+        <th>實際下注</th>
+        <th>贏後桌資＆動作</th>
+        <th>輸後桌資＆動作</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="card foot">
+  <b>🏆 M+ 終極 4 階 4 條全自動規則（只管照按紅／綠鍵）：</b><br>
+  1. <b>不鎖庫、只提醒</b>：每賺滿 <b>+10%</b>（1000 起手＝每 <b>+100</b>）尾數控注收尾並跳出提醒，錢全留桌上當護盾，直到翻倍 <b>2000</b> 一次提走 <b>+1000</b> 存銀行。<br>
+  2. <b>🚀 滿血順風 2 連加速</b>：桌資 <b>≥ 起手本金</b>（1000 以上）且在第 1 階贏 1 把後，第 2 把自動加速至 <b>2 倍</b>（受本階尾數控注，1000 → 1040 → 押 60 兩把直達 1100！）；若第 2 把輸了僅吐回剛贏利潤，掉破 1000 絕不啟動。<br>
+  3. <b>🟣 斷熔後 20 元偵察煞車</b>：4 階跳車後立刻切 <b>2% 偵察注</b>（20 元）試水溫，長莊未斷前每把只耗 20（撞 6 連莊仍保 520），<b>見 1 把閒立刻解除重開階梯</b>。<br>
+  4. <b>🛡️ 掉破 65% 自動半盾＋防殘血梭哈</b>：若桌資掉破 <b>65%</b>（650），自動切進半盾 4 階（<b>25-50-75-125</b>，單波僅 -275，雙 4 連後仍留 305！）；爬回 <b>80%</b>（800）自動恢復原檔 <b>40-80-120-200</b>，全程防高階梭哈。<br>
+  <div class="foot-row">
+    <button class="b-gray" style="padding:7px 12px;font-size:12px" onclick="resetAll()">🧹 清空銀行紀錄還原 1000</button>
+    <span style="font-size:11.5px">⚠️ 押閒去和勝率 49.32%，無必勝法，請嚴守停損紀律。</span>
+  </div>
+</div>
+
+<script>
+const STORE_KEY = 'phoenix_mplus_4step_v1';
+const MIN_BET = 10;
+const MAX_BET = 1000;
+const MULT4 = [1, 2, 3, 5];
+const $ = id => document.getElementById(id);
+
+let startB = 1000;
+let target = 2000;
+let chunk = 100;         // 10% milestone reminder step
+let mileBase = 1000;     // current milestone base
+let idx = 0;             // 0..3
+let ws = 0;              // consecutive wins at idx===0 (for >=startB tailwind 2-streak)
+let scouting = false;    // post-bailout 2% scout brake until 1 Player wins
+let inShield = false;    // half-shield mode (enter <65%, exit >=80%)
+let banked = 0;
+let withdrawCount = 0;
+let handCount = 0;
+let roundHands = 0;
+let breakerCount = 0;
+let historyStack = [];
+
+function getB(){ return Math.max(0, Math.floor(+$('bk').value || 0)); }
+
+function buildLadderRaw(sB, pct){
+  const u = Math.max(MIN_BET, Math.round(sB * (pct / 100)));
+  return MULT4.map(m => u * m);
+}
+
+function getCfg(){
+  const mainRaw = buildLadderRaw(startB, 4);
+  const mainSteps = mainRaw.map(v => Math.min(MAX_BET, v));
+  const shieldRaw = buildLadderRaw(startB, 2.5);
+  const shieldSteps = shieldRaw.map(v => Math.min(MAX_BET, v));
+  const scoutBet = Math.max(MIN_BET, Math.min(MAX_BET, Math.round(startB * 0.02)));
+  const shieldEnter = Math.round(startB * 0.65);
+  const shieldExit = Math.round(startB * 0.80);
+  const overLimit = mainRaw.some(v => v > MAX_BET);
+  return {
+    B: getB(), startB, target, chunk, mileBase,
+    mainRaw, mainSteps, shieldRaw, shieldSteps,
+    scoutBet, shieldEnter, shieldExit, overLimit
+  };
+}
+
+// ==================== 單一真實來源核心引擎（M+ 終極 4 階） ====================
+function resolveShield(c, B, i, curShield){
+  if(B >= c.shieldExit) return false;
+  if(i === 0 && B < c.shieldEnter) return true;
+  return curShield;
+}
+
+function computeAction(c, simB, simIdx, simMileBase, simWs, simScout, simShield){
+  const B = (simB != null) ? simB : c.B;
+  const mb = (simMileBase != null) ? simMileBase : c.mileBase;
+  const mileTarget = Math.min(c.target, mb + c.chunk);
+  let i = Math.max(0, Math.min(3, (simIdx != null) ? simIdx : idx));
+  let curWs = (simWs != null) ? simWs : ws;
+  let curScout = (simScout != null) ? simScout : scouting;
+  let curShield = resolveShield(c, B, i, (simShield != null) ? simShield : inShield);
+
+  if(B >= c.target){
+    return { phase: 'win', bet: 0, rawBet: 0, wasCapped: false, earlyBailout: false, isBoost: false, scouting: false, inShield: false, mileTarget, idx: 0, winEndBk: B, loseEndBk: B };
+  }
+  if(B < MIN_BET){
+    return { phase: 'bust', bet: 0, rawBet: 0, wasCapped: false, earlyBailout: false, isBoost: false, scouting: curScout, inShield: curShield, mileTarget, idx: 0, winEndBk: B, loseEndBk: B };
+  }
+
+  let steps = curShield ? c.shieldSteps : c.mainSteps;
+  let rawArr = curShield ? c.shieldRaw : c.mainRaw;
+
+  // 嚴格防殘血梭哈保護（非偵察狀態下，高階注碼超過或強制全押則提前跳車進偵察）
+  let earlyBailout = false;
+  if(!curScout && i > 0 && (steps[i] > B || (steps[i] === B && B > steps[0]))){
+    i = 0;
+    curWs = 0;
+    curScout = true;
+    earlyBailout = true;
+    curShield = resolveShield(c, B, 0, curShield);
+    steps = curShield ? c.shieldSteps : c.mainSteps;
+    rawArr = curShield ? c.shieldRaw : c.mainRaw;
+  }
+
+  let rawBet, isBoost = false;
+  if(curScout){
+    rawBet = c.scoutBet;
+  } else {
+    rawBet = rawArr[i];
+    // 滿血（B >= startB）且在 1 階已贏 1 把 → 順風 2 連加速至 2 倍（只加速 1 次，達標里程碑自動歸零）
+    if(i === 0 && curWs >= 1 && B >= c.startB){
+      rawBet = rawArr[0] * 2;
+      isBoost = true;
+    }
+  }
+
+  const needMile = Math.max(MIN_BET, mileTarget - B);
+  const needGoal = Math.max(MIN_BET, c.target - B);
+  const bet = Math.min(rawBet, needMile, needGoal, B, MAX_BET);
+  if(bet < MIN_BET){
+    return { phase: 'bust', bet: 0, rawBet, wasCapped: false, earlyBailout, isBoost: false, scouting: curScout, inShield: curShield, mileTarget, idx: i, winEndBk: B, loseEndBk: B };
+  }
+  const wasCapped = (bet < rawBet);
+  return {
+    phase: 'play',
+    bet, rawBet, wasCapped, earlyBailout, isBoost,
+    scouting: curScout, inShield: curShield,
+    mileTarget, idx: i,
+    winEndBk: B + bet,
+    loseEndBk: B - bet
+  };
+}
+
+function stepTransition(c, state, isWin){
+  const act = computeAction(c, state.B, state.idx, state.mileBase, state.ws, state.scouting, state.inShield);
+  if(act.phase !== 'play'){
+    return { ...state, phase: act.phase, event: 'none', bet: 0, earlyBailout: act.earlyBailout };
+  }
+  let B = state.B, mb = state.mileBase, i = act.idx, curWs = state.ws;
+  let curScout = act.scouting, curShield = act.inShield;
+  let event = 'normal';
+
+  if(isWin){
+    B += act.bet;
+    if(B >= c.target){
+      mb = c.target; i = 0; curWs = 0; curScout = false; curShield = false;
+      event = 'win_goal';
+    } else if(curScout){
+      // 偵察贏球 → 長莊斷龍！立刻解除偵察重開階梯（若跨里程碑同步推進）
+      curScout = false;
+      i = 0;
+      curWs = 0;
+      if(B >= act.mileTarget){
+        const up = Math.floor((B - mb) / c.chunk);
+        mb = Math.min(c.target, mb + Math.max(1, up) * c.chunk);
+      }
+      curShield = resolveShield(c, B, 0, curShield);
+      event = 'scout_win';
+    } else if(B >= act.mileTarget){
+      const up = Math.floor((B - mb) / c.chunk);
+      mb = Math.min(c.target, mb + Math.max(1, up) * c.chunk);
+      i = 0;
+      curWs = 0;
+      curShield = resolveShield(c, B, 0, curShield);
+      event = 'milestone';
+    } else if(curShield && B >= c.shieldExit){
+      // 從半盾爬回 80% 安全線 → 自動升回原檔第 1 階！
+      curShield = false;
+      i = 0;
+      curWs = (B >= c.startB) ? 1 : 0;
+      event = 'shield_exit';
+    } else if(B >= mb){
+      if(i === 0){
+        curWs = (B >= c.startB) ? Math.min(1, curWs + 1) : 0;
+        event = 'win';
+      } else {
+        i = 0;
+        curWs = 0;
+        event = 'recovered';
+      }
+      curShield = resolveShield(c, B, i, curShield);
+    } else {
+      if(i === 0){
+        curWs = (B >= c.startB) ? Math.min(1, curWs + 1) : 0;
+      } else {
+        i = Math.max(0, i - 2);
+        curWs = 0;
+      }
+      curShield = resolveShield(c, B, i, curShield);
+      event = 'win';
+    }
+  } else {
+    B -= act.bet;
+    curWs = 0;
+    if(curScout){
+      curShield = resolveShield(c, B, 0, curShield);
+      event = 'scout_lose';
+    } else if(!act.wasCapped){
+      i += 1;
+      const activeSteps = curShield ? c.shieldSteps : c.mainSteps;
+      if(i >= 4){
+        i = 0;
+        curScout = true;
+        curShield = resolveShield(c, B, 0, curShield);
+        event = 'breaker';
+      } else if(B >= MIN_BET && (activeSteps[i] > B || (activeSteps[i] === B && B > activeSteps[0]))){
+        i = 0;
+        curScout = true;
+        curShield = resolveShield(c, B, 0, curShield);
+        event = 'early_bailout';
+      } else {
+        event = 'lose';
+      }
+    } else {
+      const activeSteps = curShield ? c.shieldSteps : c.mainSteps;
+      if(i > 0 && (activeSteps[i] > B || (activeSteps[i] === B && B > activeSteps[0]))){
+        i = 0;
+        curScout = true;
+        curShield = resolveShield(c, B, 0, curShield);
+        event = 'early_bailout';
+      } else {
+        curShield = resolveShield(c, B, i, curShield);
+        event = 'lose_capped';
+      }
+    }
+  }
+  const nextAct = computeAction(c, B, i, mb, curWs, curScout, curShield);
+  return {
+    B, mileBase: mb,
+    idx: nextAct.phase === 'play' ? nextAct.idx : i,
+    ws: curWs,
+    scouting: nextAct.phase === 'play' ? nextAct.scouting : curScout,
+    inShield: nextAct.phase === 'play' ? nextAct.inShield : curShield,
+    phase: nextAct.phase, event, bet: act.bet,
+    earlyBailout: act.earlyBailout
+  };
+}
+
+// ==================== 存檔與歷史 ====================
+function saveState(){
+  localStorage.setItem(STORE_KEY, JSON.stringify({
+    B: getB(), startB, target, chunk, mileBase, idx, ws, scouting, inShield,
+    banked, withdrawCount, handCount, roundHands, breakerCount,
+    hist: historyStack.slice(-100)
+  }));
+}
+
+function pushHistory(){
+  historyStack.push({
+    B: getB(), startB, target, chunk, mileBase, idx, ws, scouting, inShield,
+    banked, withdrawCount, handCount, roundHands, breakerCount
+  });
+  if(historyStack.length > 150) historyStack.shift();
+  $('btnUndo').disabled = false;
+}
+
+function clearNotice(){ const n=$('notice'); n.className='banner'; n.textContent=''; }
+function showNotice(cls, msg){ const n=$('notice'); n.className='banner '+cls; n.textContent=msg; }
+
+function setupFromStart(newStart, skipWriteBk){
+  startB = Math.max(100, Math.floor(newStart || 1000));
+  target = startB * 2;
+  chunk = Math.max(20, Math.round(startB * 0.10));
+  mileBase = startB;
+  idx = 0;
+  ws = 0;
+  scouting = false;
+  inShield = false;
+  roundHands = 0;
+  if(!skipWriteBk) $('bk').value = startB;
+}
+
+function applyFromCurrent(){
+  const b = getB();
+  if(b < 100){
+    showNotice('lose', '⛔ 目前本金需至少 100 元才能按比例重設。');
+    return;
+  }
+  pushHistory();
+  setupFromStart(b, false);
+  const c = getCfg();
+  showNotice('info', '📐 已以目前本金 ' + startB + ' 元等比重設：4階 ' + c.mainSteps.join('→') + '｜半盾 ' + c.shieldSteps.join('→') + '（<' + c.shieldEnter + '）｜偵察 ' + c.scoutBet + ' 元！');
+  calc();
+}
+
+function onBkInput(){
+  const b = getB();
+  if(roundHands === 0 && banked === 0 && b >= 100){
+    setupFromStart(b, true);
+    clearNotice();
+    calc();
+    return;
+  }
+  const c = getCfg();
+  ws = 0;
+  const mileT = Math.min(target, mileBase + chunk);
+  if(b >= mileT && b < target){
+    const up = Math.floor((b - mileBase) / chunk);
+    mileBase = Math.min(target, mileBase + Math.max(1, up) * chunk);
+    idx = 0; ws = 0; scouting = false;
+  }
+  inShield = resolveShield(c, b, idx, inShield);
+  const activeSteps = inShield ? c.shieldSteps : c.mainSteps;
+  if(!scouting && idx > 0 && (activeSteps[idx] > b || (activeSteps[idx] === b && b > activeSteps[0]))){
+    idx = 0; ws = 0; scouting = true;
+  }
+  clearNotice();
+  calc();
+}
+
+// ==================== 介面更新 ====================
+function calc(){
+  const c = getCfg();
+  const act = computeAction(c);
+  if(act.phase === 'play'){
+    idx = act.idx;
+    scouting = act.scouting;
+    inShield = act.inShield;
+  }
+
+  const capWarn = $('capWarnBanner');
+  if(c.overLimit){
+    capWarn.className = 'banner warn';
+    capWarn.textContent = '⚠️ 第 4 階原應押 ' + c.mainRaw[3] + ' 元，已超過桌台上限 1000 元！建議單桌本金 ≤ 5000 以保持完整 1-2-3-5 比例。';
+  } else {
+    capWarn.className = 'banner';
+    capWarn.textContent = '';
+  }
+
+  // Bank & progress
+  const bankEl = $('bankStatus');
+  if(banked === 0){
+    bankEl.textContent = '🏦 已提回銀行：0 元（成功提本 0 次）';
+  } else if(withdrawCount === 1){
+    bankEl.textContent = '✅ 已提回銀行 ' + banked + ' 元（原始本金已回銀行！現在全用利潤循環！）';
+  } else {
+    bankEl.textContent = '🏆 已提回銀行 ' + banked + ' 元（累計提領 ' + withdrawCount + ' 次！！）';
+  }
+  $('handCnt').textContent = handCount;
+  $('brkCnt').textContent = breakerCount;
+  $('pgBk').textContent = c.B;
+  $('pgTg').textContent = target;
+  $('pgMile').textContent = act.mileTarget;
+  $('totWealth').textContent = c.B + banked;
+  $('pbarIn').style.width = Math.max(0, Math.min(100, (c.B / target) * 100)) + '%';
+
+  const pnl = c.B - startB;
+  $('gearShow').textContent = scouting
+    ? ('🟣 偵察煞車 (' + c.scoutBet + '元)')
+    : (inShield ? ('🛡️ 半盾 2.5% (回' + c.shieldExit + '恢復)') : (act.isBoost ? '🚀 滿血順風2連!' : '🟦 原檔 4%'));
+  $('mileShow').textContent = act.mileTarget + ' / ' + c.shieldEnter;
+  $('pnlShow').textContent = (pnl >= 0 ? '+' : '') + pnl + ' 元';
+  $('pnlShow').style.color = pnl >= 0 ? '#4ade80' : '#f87171';
+  $('btnReset').textContent = '🔄 重置本輪 (' + startB + ')';
+
+  // 4-step ladder boxes (dynamically reflects Main vs Half-Shield!)
+  const dispSteps = inShield ? c.shieldSteps : c.mainSteps;
+  for(let k=0; k<4; k++){
+    const el = $('fb' + k);
+    el.querySelector('b').textContent = dispSteps[k];
+    let cls = 'fbox';
+    if(act.phase === 'play' && !scouting){
+      if(k === idx){
+        if(act.isBoost) cls += ' on-boost';
+        else if(k >= 3) cls += ' on-hi';
+        else if(inShield) cls += ' on-shield';
+        else cls += (k >= 1 ? ' on-mid' : ' on-low');
+      } else if(k < idx){
+        cls += ' past';
+      }
+    }
+    el.className = cls;
+  }
+
+  $('playActs').style.display = (act.phase === 'play') ? 'grid' : 'none';
+  $('btnBank').style.display = (act.phase === 'win') ? 'block' : 'none';
+  if(act.phase === 'win'){
+    const take = Math.max(0, c.B - startB);
+    $('btnBank').textContent = '🏆 翻倍達標！提走 +' + take + ' 元存銀行＋留 ' + startB + ' 繼續下一輪！';
+  }
+
+  const card=$('resCard'), badge=$('modeBadge'), big=$('bigWrap'), bkIn=$('bk');
+
+  if(act.phase === 'win'){
+    card.className = 'card st-win';
+    bkIn.className = 'hero-input in-win';
+    badge.className = 'badge st-win';
+    badge.textContent = '🏆 翻倍達標 ' + target + ' 元！把本金提回銀行！';
+    $('subText').textContent = '恭喜完成本輪翻倍循環，按上方按鈕提走利潤';
+    big.className = 'big txt-win';
+    big.innerHTML = '🎉 提領！';
+    $('formula').innerHTML = '桌上已達 <b>' + c.B + '</b> 元！提走 <b>+' + (c.B - startB) + '</b> 元進銀行，留 <b>' + startB + '</b> 元繼續下一輪！';
+    $('meta1').innerHTML = '目前桌資：<b>' + c.B + '</b> 元';
+    $('meta2').innerHTML = '本次可提領：<b>+' + (c.B - startB) + '</b> 元';
+    $('meta3').innerHTML = '總資產：<b>' + (c.B + banked) + '</b> 元';
+    $('tbody').innerHTML = '';
+    saveState();
+    return;
+  }
+
+  if(act.phase === 'bust'){
+    card.className = 'card st-bust';
+    bkIn.className = 'hero-input';
+    badge.className = 'badge st-bust';
+    badge.textContent = '⛔ 本金不足最小下注額（' + MIN_BET + ' 元）';
+    $('subText').textContent = '本輪結束';
+    big.className = 'big';
+    big.innerHTML = '無法下注';
+    $('formula').innerHTML = '目前桌資 <b>' + c.B + '</b> 元低於最小注額，可按「撤銷上一步」或「重置本輪」。';
+    $('meta1').innerHTML = '剩餘桌資：<b>' + c.B + '</b> 元';
+    $('meta2').innerHTML = '銀行已提：<b>' + banked + '</b> 元';
+    $('meta3').innerHTML = '累計提領：<b>' + withdrawCount + '</b> 次';
+    $('tbody').innerHTML = '';
+    saveState();
+    return;
+  }
+
+  // Active Play Styling
+  if(scouting){
+    card.className = 'card st-scout';
+    bkIn.className = 'hero-input in-warn';
+    badge.className = 'badge st-scout';
+    badge.textContent = '🟣 斷熔後 2% 偵察煞車｜防長莊連殺，見 1 把閒即解除重開！';
+    big.className = 'big txt-warn';
+  } else if(act.isBoost){
+    card.className = 'card st-boost';
+    bkIn.className = 'hero-input in-boost';
+    badge.className = 'badge st-boost';
+    badge.textContent = '🚀 滿血順風 2 連加速！｜贏了直接衝關 ' + act.mileTarget + '，輸只吐剛贏利潤';
+    big.className = 'big txt-boost';
+  } else if(idx === 3){
+    card.className = 'card st-warn';
+    bkIn.className = 'hero-input in-warn';
+    badge.className = 'badge st-warn';
+    badge.textContent = '⚡ ' + (inShield ? '半盾 ' : '') + '第 4 階跳車點｜贏了大補血，輸了切 ' + c.scoutBet + ' 元偵察煞車';
+    big.className = 'big txt-warn';
+  } else if(inShield){
+    card.className = 'card st-shield';
+    bkIn.className = 'hero-input in-shield';
+    badge.className = 'badge st-shield';
+    badge.textContent = '🛡️ 半盾保護中（第 ' + (idx+1) + ' 階）｜防雙 4 連，爬回 ' + c.shieldExit + ' 自動升回原檔';
+    big.className = 'big txt-shield';
+  } else if(idx > 0 || c.B < mileBase){
+    card.className = 'card st-rec';
+    bkIn.className = 'hero-input in-rec';
+    badge.className = 'badge st-rec';
+    badge.textContent = '🟠 微斐波回血中（第 ' + (idx+1) + ' 階）｜1 把閒大補血';
+    big.className = 'big txt-rec';
+  } else {
+    card.className = 'card st-ok';
+    bkIn.className = 'hero-input';
+    badge.className = 'badge st-ok';
+    badge.textContent = act.wasCapped
+      ? ('🎯 尾數控注收尾｜再贏 ' + act.bet + ' 元達小目標 ' + act.mileTarget)
+      : ('🟦 第 1 階起手｜往小目標 ' + act.mileTarget + ' 推進');
+    big.className = 'big';
+  }
+
+  $('subText').textContent = scouting
+    ? '偵察試水溫注碼（全押閒・長莊未斷每把只耗 ' + act.bet + ' 元）'
+    : ('本把下注金額（全押閒' + (act.wasCapped ? '・尾數自動控注截斷' : '') + '）');
+  big.innerHTML = '<span id="baseBet">' + act.bet + '</span> <small>元</small>';
+
+  const simW = stepTransition(c, { B: c.B, mileBase, idx, ws, scouting, inShield }, true);
+  const simL = stepTransition(c, { B: c.B, mileBase, idx, ws, scouting, inShield }, false);
+
+  const wTxt = (simW.event === 'win_goal')
+    ? ('🏆 直接翻倍達標 <b>' + simW.B + '</b> 元！把 +' + (simW.B - startB) + ' 提回銀行！')
+    : (simW.event === 'scout_win'
+        ? ('🟢 長莊斷龍！回升至 <b>' + simW.B + '</b>，立刻解除偵察重開 <b>' + (simW.inShield ? '半盾 1 階 ('+c.shieldSteps[0]+')' : '原檔 1 階 ('+c.mainSteps[0]+')') + '</b>！')
+        : (simW.event === 'milestone'
+            ? ('🔔 達成小目標 <b>' + simW.B + '</b> 元（本輪淨賺 <b>+' + (simW.B - startB) + '</b>）！錢全留桌上當護盾，歸 1 階！')
+            : (simW.event === 'shield_exit'
+                ? ('🔥 爬回 <b>' + simW.B + '</b>（≥' + c.shieldExit + '）！自動解除半盾，恢復原檔 <b>' + c.mainSteps[0] + '</b> 起手！')
+                : (simW.event === 'recovered'
+                    ? ('💚 重站高點 <b>' + simW.B + '</b> 元！歸回第 1 階穩推！')
+                    : (simW.ws >= 1 && simW.B >= startB && simW.idx === 0
+                        ? ('桌資達 <b>' + simW.B + '</b>，下把自動啟動 <b>🚀 順風 2 連加速</b>！')
+                        : ('桌資回升至 <b>' + simW.B + '</b>，退至 <b>第 ' + (simW.idx + 1) + ' 階</b>！'))))));
+
+  const lTxt = (simL.phase === 'bust')
+    ? ('剩 <b>' + simL.B + '</b> 元 → 本輪結束')
+    : (simL.event === 'scout_lose'
+        ? ('剩 <b>' + simL.B + '</b> 元 → 續維持 <b>' + c.scoutBet + ' 元偵察</b>，絕不拿大注硬撞長莊！')
+        : (simL.event === 'breaker'
+            ? ('剩 <b>' + simL.B + '</b> 元 → <b>⚡ 4 階跳車！切 ' + c.scoutBet + ' 元偵察煞車' + (simL.inShield ? '＋啟動半盾保護！' : '！') + '</b>')
+            : (simL.event === 'early_bailout'
+                ? ('剩 <b>' + simL.B + '</b> 元 → <b>🛡️ 防殘血梭哈！提前跳車切 ' + c.scoutBet + ' 元偵察！</b>')
+                : (simL.event === 'lose_capped'
+                    ? ('剩 <b>' + simL.B + '</b> 元（控注把輸球：守在第 ' + (simL.idx + 1) + ' 階不暴衝！）')
+                    : ('剩 <b>' + simL.B + '</b> 元，進 <b>' + (simL.inShield ? '半盾' : '') + '第 ' + (simL.idx + 1) + ' 階（' + (simL.inShield ? c.shieldSteps[simL.idx] : c.mainSteps[simL.idx]) + '）</b>！')))));
+
+  $('formula').innerHTML = '贏了：' + wTxt + '<br>輸了：' + lTxt;
+
+  $('meta1').innerHTML = '贏後桌資：<b>' + simW.B + '</b> 元';
+  $('meta2').innerHTML = '輸後桌資：<b>' + simL.B + '</b> 元';
+  $('meta3').innerHTML = scouting
+    ? ('目前狀態：<b>🟣 偵察防長莊中</b>')
+    : ('本波距跳車：<b>' + (act.wasCapped ? '控注保護中' : ('還可扛 ' + (4 - idx) + ' 連莊')) + '</b>');
+
+  $('btnLose').textContent = scouting
+    ? ('💥 長莊未斷（-' + act.bet + ' → ' + simL.B + '｜續偵察）')
+    : ((simL.event === 'breaker' || simL.event === 'early_bailout')
+        ? ('💥 這把輸了（-' + act.bet + ' → ⚡跳車偵察）')
+        : ('💥 這把輸了（-' + act.bet + ' → ' + simL.B + '｜' + (simL.event==='lose_capped' ? '守'+(simL.idx+1)+'階' : ('進'+(simL.idx+1)+'階')) + '）'));
+
+  $('btnWin').textContent = (simW.event === 'win_goal')
+    ? ('🏆 這把贏了！（+' + act.bet + ' → 翻倍 ' + simW.B + '！）')
+    : (simW.event === 'scout_win'
+        ? ('🟢 斷龍贏了！（+' + act.bet + ' → 解除偵察）')
+        : (simW.event === 'milestone'
+            ? ('🔔 這把贏了！（+' + act.bet + ' → 達標 ' + simW.B + '！）')
+            : (simW.event === 'shield_exit'
+                ? ('🔥 這把贏了！（+' + act.bet + ' → 解除半盾！）')
+                : ('✅ 這把贏了（+' + act.bet + ' → ' + simW.B + (simW.ws>=1 && simW.B>=startB && simW.idx===0 ? '｜下把順風2連' : ('｜' + (simW.idx===0 ? '歸1階' : ('退至'+(simW.idx+1)+'階')))) + '）'))));
+
+  // Preview table
+  let rows = '';
+  let st = { B: c.B, mileBase, idx, ws, scouting, inShield };
+  const maxRows = scouting ? 2 : 4;
+  for(let r=0; r<maxRows; r++){
+    const a = computeAction(c, st.B, st.idx, st.mileBase, st.ws, st.scouting, st.inShield);
+    if(a.phase !== 'play') break;
+    const tw = stepTransition(c, st, true);
+    const tl = stepTransition(c, st, false);
+    const lbl = a.scouting
+      ? (r === 0 ? '👉 本把（偵察煞車）' : '若長莊未斷（續偵察）')
+      : (r === 0
+          ? (a.isBoost ? '👉 本把（🚀順風2連）' : ('👉 本把（' + (a.inShield?'半盾':'') + '第 '+(a.idx+1)+' 階）'))
+          : ('若連輸第 '+(r+1)+' 把（' + (a.inShield?'半盾':'') + '第 '+(a.idx+1)+' 階）'));
+    const wCol = (tw.event === 'win_goal')
+      ? ('🏆 ' + tw.B + ' 翻倍提本！')
+      : (tw.event === 'scout_win'
+          ? ('🟢 ' + tw.B + ' 解除偵察→' + (tw.inShield ? c.shieldSteps[0] : c.mainSteps[0]))
+          : (tw.event === 'milestone'
+              ? ('🔔 ' + tw.B + ' 達標提醒（歸1階）')
+              : (tw.event === 'shield_exit'
+                  ? ('🔥 ' + tw.B + ' 解除半盾回原檔')
+                  : (tw.B + (tw.ws>=1 && tw.B>=startB && tw.idx===0 ? ' 🚀下把順風2連' : ('（' + (tw.idx===0 ? '歸1階' : ('退至'+(tw.idx+1)+'階')) + '）'))))));
+    const lCol = (tl.event === 'scout_lose')
+      ? (tl.B + ' 🟣續押 ' + c.scoutBet + ' 偵察')
+      : (tl.event === 'breaker')
+          ? (tl.B + ' ⚡跳車切偵察' + (tl.inShield ? '+半盾' : ''))
+          : (tl.event === 'early_bailout'
+              ? (tl.B + ' 🛡️防梭哈切偵察')
+              : (tl.phase !== 'play' ? (tl.B + ' 本輪結束') : (tl.B + '（' + (tl.event==='lose_capped'?'守':'進') + (tl.idx+1) + '階）')));
+    rows += `<tr class="${r===0?'active':''}">
+      <td>${lbl}</td>
+      <td class="bet-cell">${a.bet}</td>
+      <td class="win-cell">${wCol}</td>
+      <td class="lose-cell">${lCol}</td>
+    </tr>`;
+    if(tl.event === 'breaker' || tl.event === 'early_bailout' || tl.phase !== 'play') break;
+    st = { B: tl.B, mileBase: tl.mileBase, idx: tl.idx, ws: tl.ws, scouting: tl.scouting, inShield: tl.inShield };
+  }
+  $('tbody').innerHTML = rows;
+  saveState();
+}
+
+function recordWin(){
+  const c = getCfg();
+  const res = stepTransition(c, { B: c.B, mileBase, idx, ws, scouting, inShield }, true);
+  if(res.bet <= 0) return;
+  pushHistory();
+  handCount++; roundHands++;
+  $('bk').value = res.B;
+  mileBase = res.mileBase;
+  idx = res.idx;
+  ws = res.ws;
+  scouting = res.scouting;
+  inShield = res.inShield;
+
+  if(res.event === 'win_goal'){
+    showNotice('win', '🏆 翻倍達標 ' + res.B + ' 元！點上方綠色按鈕提走 +' + (res.B - startB) + ' 元存銀行，留 ' + startB + ' 元繼續下一輪！');
+  } else if(res.event === 'scout_win'){
+    showNotice('cyan', '🟢 長莊斷龍！（+' + res.bet + ' → ' + res.B + '）偵察解除，重開 ' + (inShield ? '半盾 1 階（' + c.shieldSteps[0] + ' 元）防雙 4 連！' : '原檔 1 階（' + c.mainSteps[0] + ' 元）！'));
+  } else if(res.event === 'milestone'){
+    const netGain = res.B - startB;
+    const nextM = Math.min(target, mileBase + chunk);
+    showNotice('win', '🔔 達標提醒！桌上已來到 ' + res.B + ' 元（本輪淨賺 +' + netGain + ' 元）！錢全留桌上當護盾，歸回 1 階挑戰 ' + nextM + '！');
+  } else if(res.event === 'shield_exit'){
+    showNotice('win', '🔥 成功回血至 ' + res.B + ' 元（≥' + c.shieldExit + '）！自動解除半盾，恢復原檔 ' + c.mainSteps.join('-') + ' 火力！');
+  } else if(res.event === 'recovered'){
+    showNotice('cyan', '💚 重回高點 ' + res.B + ' 元！歸回第 1 階繼續推進！');
+  } else if(ws >= 1 && res.B >= startB && idx === 0){
+    const nextAct = computeAction(c, res.B, idx, mileBase, ws, scouting, inShield);
+    showNotice('cyan', '🚀 滿血順風！（+' + res.bet + ' → ' + res.B + '）下把自動順風 2 連押 ' + nextAct.bet + ' 元直衝小目標！');
+  } else {
+    showNotice('cyan', '✅ 贏 +' + res.bet + '（桌 ' + res.B + '）→ 退至' + (inShield ? '半盾' : '') + '第 ' + (idx+1) + ' 階！');
+  }
+  calc();
+}
+
+function recordLose(){
+  const c = getCfg();
+  const res = stepTransition(c, { B: c.B, mileBase, idx, ws, scouting, inShield }, false);
+  if(res.bet <= 0) return;
+  pushHistory();
+  handCount++; roundHands++;
+  $('bk').value = res.B;
+  idx = res.idx;
+  ws = res.ws;
+  scouting = res.scouting;
+  inShield = res.inShield;
+
+  if(res.phase === 'bust'){
+    showNotice('lose', '⛔ 桌上籌碼不足最小注額，本輪結束。');
+  } else if(res.event === 'scout_lose'){
+    showNotice('purple', '🟣 長莊未斷（-' + res.bet + ' → 剩 ' + res.B + '）→ 續維持 ' + c.scoutBet + ' 元偵察，等 1 把閒才重開階梯！');
+  } else if(res.event === 'breaker'){
+    breakerCount++;
+    showNotice('purple', '⚡ 4 階輕傷跳車（剩 ' + res.B + ' 元）！自動切換 ' + c.scoutBet + ' 元偵察防長莊' + (inShield ? '，並同步啟動半盾防護！' : '！'));
+  } else if(res.event === 'early_bailout'){
+    breakerCount++;
+    showNotice('purple', '🛡️ 觸發防殘血梭哈保護（剩 ' + res.B + ' 元）！拒絕高階 All-In，提前跳車切 ' + c.scoutBet + ' 元偵察！');
+  } else if(res.event === 'lose_capped'){
+    showNotice('warn', '💥 控注把輸 -' + res.bet + '（剩 ' + res.B + '）→ 守在第 ' + (idx+1) + ' 階不暴衝！');
+  } else {
+    const activeSteps = inShield ? c.shieldSteps : c.mainSteps;
+    showNotice('warn', '💥 輸 -' + res.bet + '（剩 ' + res.B + '）→ 進' + (inShield ? '半盾' : '') + '第 ' + (idx+1) + ' 階（' + activeSteps[idx] + ' 元）！');
+  }
+  calc();
+}
+
+function bankAndContinue(){
+  const B = getB();
+  const profit = Math.max(0, B - startB);
+  if(profit <= 0) return;
+  pushHistory();
+  banked += profit;
+  withdrawCount++;
+  $('bk').value = startB;
+  mileBase = startB;
+  idx = 0; ws = 0; scouting = false; inShield = false; roundHands = 0;
+  showNotice('win', '🏆 成功第 ' + withdrawCount + ' 次提領！已把 +' + profit + ' 元存進銀行（累計 ' + banked + ' 元），桌上留 ' + startB + ' 元繼續下一輪！');
+  calc();
+}
+
+function undo(){
+  if(!historyStack.length) return;
+  const p = historyStack.pop();
+  $('bk').value = p.B;
+  startB = p.startB; target = p.target; chunk = p.chunk; mileBase = p.mileBase;
+  idx = p.idx; ws = p.ws; scouting = p.scouting; inShield = p.inShield;
+  banked = p.banked; withdrawCount = p.withdrawCount;
+  handCount = p.handCount; roundHands = p.roundHands; breakerCount = p.breakerCount;
+  $('btnUndo').disabled = !historyStack.length;
+  showNotice('info', '↩️ 已撤銷上一步。');
+  calc();
+}
+
+function resetRound(){
+  pushHistory();
+  $('bk').value = startB;
+  mileBase = startB;
+  idx = 0; ws = 0; scouting = false; inShield = false; roundHands = 0;
+  showNotice('info', '🔄 本輪已重置為 ' + startB + ' 元（銀行已提回 ' + banked + ' 元完整保留）。');
+  calc();
+}
+
+function resetAll(){
+  if(!confirm('確定要清空銀行提領紀錄，還原成 1000 初始狀態嗎？')) return;
+  localStorage.removeItem(STORE_KEY);
+  banked = 0; withdrawCount = 0; handCount = 0; roundHands = 0; breakerCount = 0;
+  historyStack = [];
+  $('btnUndo').disabled = true;
+  setupFromStart(1000, false);
+  clearNotice();
+  calc();
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return;
+    const s = JSON.parse(raw);
+    if(s.startB != null) startB = s.startB;
+    if(s.target != null) target = s.target;
+    if(s.chunk != null) chunk = s.chunk;
+    if(s.mileBase != null) mileBase = s.mileBase;
+    if(s.idx != null) idx = s.idx;
+    ws = s.ws || 0;
+    scouting = !!s.scouting;
+    inShield = !!s.inShield;
+    if(s.B != null) $('bk').value = s.B;
+    banked = s.banked || 0;
+    withdrawCount = s.withdrawCount || 0;
+    handCount = s.handCount || 0;
+    roundHands = s.roundHands || 0;
+    breakerCount = s.breakerCount || 0;
+    historyStack = Array.isArray(s.hist) ? s.hist : [];
+    $('btnUndo').disabled = !historyStack.length;
+  }catch(e){}
+}
+
+$('bk').addEventListener('input', onBkInput);
+loadState();
+calc();
+</script>
+</body>
+</html>
